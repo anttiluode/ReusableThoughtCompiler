@@ -1,14 +1,68 @@
 # ReusableThoughtCompiler
 
-**Version 2 (this code) has not run on Qwen yet; it is tested on a random tiny model. The results below are from
-version 1.** Run both parts, one after the other:
-
 ```
 python3.13 -m pip install -r requirements.txt
 python3.13 compiler.py                              compile the six operations; writes runs/<time>/
 python3.13 algebra.py runs/<time>/library.npz       ThoughtAlgebra: do they combine?
 python3.13 try.py runs/<time>/library.npz           talk to the patched model: "hot zorp", "Finland blick"
 ```
+
+## Version 2 results (Dec 18 2026, `runs/20261218-080900`, 7.3 minutes + algebra)
+
+Hit rate on held-out families. Each operation's block was chosen on validation families.
+
+| operation | block | journey | mean | learned | oracle | **compiled** | closed form | LoRA | random |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| opposite (zorp) | 17 | 0.88 | 0.82 | 0.94 | 0.88 | **0.71** | 0.65 | 0.88 | 0 |
+| capital (blick) | 18 | 0.97 | 0.95 | 0.90 | 1.00 | **0.71** | 0.38 | 0.86 | 0 |
+| female (vurn) | 18 | 0.70 | 0.58 | 0.58 | 0.53 | **0.53** | 0.37 | 0.47 | 0 |
+| past (tesk) | 20 | 1.00 | 0.71 | 0.76 | 1.00 | **0.76** | 0.76 | 0.95 | 0 |
+| young (plim) | 17 | 0.56 | 0.72 | 0.67 | 0.61 | **0.44** | 0.39 | 0.22 | 0 |
+| kind (drask) | 18 | 0.83 | 0.86 | 0.93 | 0.93 | **0.86** | 0.79 | 0.93 | 0 |
+
+Side effects with all patches on, measured on text the compiler never saw:
+
+| | KL per token | top token unchanged | facts (before: 0.80) | worst wrong-cue rate |
+| --- | --- | --- | --- | --- |
+| compiled | 0.26 | 0.756 | 0.70 | 0.18 |
+| closed form | 0.22 | 0.767 | 0.73 | |
+| LoRA | 0.016 | 0.966 | 0.83 | **0.95** |
+| random patch | 0.83 | 0.577 | 0.40 | |
+
+**The v1 claim of "silent elsewhere" was wrong.** It was measured on the same 8 sentences the patch had been fitted
+to stay quiet on. On unseen text the compiled patches change a quarter of the top tokens. For example, "Water
+freezes at zero degrees" now continues "and".
+
+**Compiled and LoRA fail in opposite ways.** The compiled patches are cue-specific: a wrong cue gives another
+operation's answer at most 18% of the time. But they leak into ordinary text. LoRA, trained by gradient descent with
+a KL penalty, keeps ordinary text nearly intact. But it learned "a made-up word means do some operation": a wrong
+cue gives the other operation's answer up to 95% of the time. Neither gets both.
+
+**Past tense works at block 20** (0.76; v1 at block 17: 0.13). **Validation-stopped refining** kept the closed form
+for past and a few steps elsewhere, and no longer turned capital into Berlin.
+
+### ThoughtAlgebra results
+
+| composition | prompting, step by step | patches, step by step | patches, one pass | prompting, one pass |
+| --- | --- | --- | --- | --- |
+| opposite twice | 0.72 | 0.33 | 0.03 | 1.00 |
+| young of female | 0.50 | 0.10 | 0.00 | 0.80 |
+| past of opposite | 0.90 | 0.45 | 0.00 | 0.40 |
+| opposite of past | 0.70 | 0.25 | 0.00 | 0.55 |
+| kind of capital | 0.89 | 0.06 | 0.00 | 1.00 |
+
+* **No composition inside the residual stream.** Two cues in one frame give about 0.
+* **Patch chains are worse than prompt chains.** The failures show why:
+  * the patched frame sometimes says the cue word itself ("big → zorp → zorp")
+  * operations stay bound to their training families ("Germany → Berlin → instrument": drask only knows the
+    categories it was fitted on; "bull → woman": vurn learned people)
+* **Order.** The two orders of past and opposite end on the same word 75% of the time with prompting and 15% with
+  patches.
+* **Stability.** zorp four times in a row: prompting 0.94 → 0.76, patches 0.71 → 0.47.
+* **Distillation is not established.** skrell scored 1.00 on 3 held-out items, but so did a fixed vector. mivo
+  scored 0.17 on 6.
+
+So what is compiled here is cue-routed lookup: one step, bound to the families it saw. It is not yet a procedure.
 
 ## What changed in version 2
 
