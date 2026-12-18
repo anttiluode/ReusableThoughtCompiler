@@ -1,0 +1,3749 @@
+{
+ "sweep": [
+  5,
+  8,
+  11,
+  14,
+  17,
+  20
+ ],
+ "relations": {
+  "opposite": {
+   "cue": "zorp",
+   "pairs": 42,
+   "train": 25,
+   "test": 17,
+   "test_families": [
+    "physical",
+    "time"
+   ],
+   "few_shot_hit": 0.8333333333333334,
+   "few_shot_hit_test": 0.9019607843137254,
+   "solved_share": 0.8095238095238095,
+   "fit_episodes": 19,
+   "fallback_to_all": false,
+   "bare_hit_test": 0.0,
+   "plain_hit_test": 0.0
+  },
+  "capital": {
+   "cue": "blick",
+   "pairs": 47,
+   "train": 26,
+   "test": 21,
+   "test_families": [
+    "americas",
+    "asia"
+   ],
+   "few_shot_hit": 0.9787234042553191,
+   "few_shot_hit_test": 0.9682539682539681,
+   "solved_share": 0.9787234042553191,
+   "fit_episodes": 26,
+   "fallback_to_all": false,
+   "bare_hit_test": 0.0,
+   "plain_hit_test": 0.0
+  },
+  "female": {
+   "cue": "vurn",
+   "pairs": 33,
+   "train": 19,
+   "test": 14,
+   "test_families": [
+    "family",
+    "titles"
+   ],
+   "few_shot_hit": 0.7878787878787878,
+   "few_shot_hit_test": 0.8809523809523808,
+   "solved_share": 0.8181818181818182,
+   "fit_episodes": 14,
+   "fallback_to_all": false,
+   "bare_hit_test": 0.0,
+   "plain_hit_test": 0.0
+  },
+  "past": {
+   "cue": "tesk",
+   "pairs": 47,
+   "train": 16,
+   "test": 31,
+   "test_families": [
+    "ght",
+    "regular"
+   ],
+   "few_shot_hit": 1.0,
+   "few_shot_hit_test": 1.0,
+   "solved_share": 1.0,
+   "fit_episodes": 16,
+   "fallback_to_all": false,
+   "bare_hit_test": 0.0,
+   "plain_hit_test": 0.0
+  },
+  "young": {
+   "cue": "plim",
+   "pairs": 26,
+   "train": 8,
+   "test": 18,
+   "test_families": [
+    "farm",
+    "water_air"
+   ],
+   "few_shot_hit": 0.6025641025641025,
+   "few_shot_hit_test": 0.574074074074074,
+   "solved_share": 0.6538461538461539,
+   "fit_episodes": 6,
+   "fallback_to_all": false,
+   "bare_hit_test": 0.0,
+   "plain_hit_test": 0.0
+  },
+  "kind": {
+   "cue": "drask",
+   "pairs": 42,
+   "train": 28,
+   "test": 14,
+   "test_families": [
+    "color",
+    "vegetable"
+   ],
+   "few_shot_hit": 0.9603174603174603,
+   "few_shot_hit_test": 0.9761904761904762,
+   "solved_share": 1.0,
+   "fit_episodes": 28,
+   "fallback_to_all": false,
+   "bare_hit_test": 0.0,
+   "plain_hit_test": 0.0
+  }
+ },
+ "settings": {
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "dtype": "float32",
+  "relations": [
+   "opposite",
+   "capital",
+   "female",
+   "past",
+   "young",
+   "kind"
+  ],
+  "split": "family",
+  "test_share": 0.3,
+  "shots": 5,
+  "demo_sets": 3,
+  "rank": 4,
+  "protect": 1.0,
+  "refine": 300,
+  "seed": 0,
+  "quick": false,
+  "tiny": false,
+  "out": "d:\\anttiluode\\ReusableThoughtCompiler\\runs",
+  "blocks": 28,
+  "d": 2048
+ },
+ "outside": {
+  "validation_hit_by_block": {
+   "5": 0.0,
+   "8": 0.0,
+   "11": 0.0,
+   "14": 0.027777777777777776,
+   "17": 0.7060185185185186,
+   "20": 0.6356481481481481
+  },
+  "block": 17,
+  "test": {
+   "opposite": {
+    "5": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.7085065841674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -6.747342109680176,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -5.388241767883301,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -5.435108661651611,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -5.3581223487854,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -5.261325359344482,
+      "hit_solved": 0.0
+     }
+    },
+    "8": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.7085065841674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -6.0508341789245605,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.058823529411764705,
+      "logp": -5.099339008331299,
+      "hit_solved": 0.06666666666666667
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -5.090061664581299,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -5.051119804382324,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.058823529411764705,
+      "logp": -4.904672622680664,
+      "hit_solved": 0.06666666666666667
+     }
+    },
+    "11": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.7085065841674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.270711898803711,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -5.741411209106445,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -5.740492343902588,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -5.874181747436523,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -5.715782165527344,
+      "hit_solved": 0.0
+     }
+    },
+    "14": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.7085065841674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.311985492706299,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -5.096657752990723,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -5.070409297943115,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -5.262373924255371,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -5.313451766967773,
+      "hit_solved": 0.0
+     }
+    },
+    "17": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.7085065841674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -6.809299468994141,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.8235294117647058,
+      "logp": -0.5123860239982605,
+      "hit_solved": 0.8666666666666667
+     },
+     "nearest": {
+      "hit": 0.9411764705882353,
+      "logp": -0.44578665494918823,
+      "hit_solved": 1.0
+     },
+     "learned": {
+      "hit": 0.8823529411764706,
+      "logp": -0.45629188418388367,
+      "hit_solved": 0.9333333333333333
+     },
+     "oracle": {
+      "hit": 0.9411764705882353,
+      "logp": -0.39239150285720825,
+      "hit_solved": 1.0
+     }
+    },
+    "20": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.7085065841674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -6.747859477996826,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.7058823529411765,
+      "logp": -0.9459033012390137,
+      "hit_solved": 0.7333333333333333
+     },
+     "nearest": {
+      "hit": 0.17647058823529413,
+      "logp": -5.2806010246276855,
+      "hit_solved": 0.2
+     },
+     "learned": {
+      "hit": 0.7058823529411765,
+      "logp": -0.9286542534828186,
+      "hit_solved": 0.7333333333333333
+     },
+     "oracle": {
+      "hit": 0.8823529411764706,
+      "logp": -0.2150750309228897,
+      "hit_solved": 1.0
+     }
+    }
+   },
+   "capital": {
+    "5": {
+     "none": {
+      "hit": 0.0,
+      "logp": -9.021149635314941,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -9.878740310668945,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -6.4475836753845215,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -6.442334175109863,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -6.405458927154541,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.4673848152160645,
+      "hit_solved": 0.0
+     }
+    },
+    "8": {
+     "none": {
+      "hit": 0.0,
+      "logp": -9.021149635314941,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.476032257080078,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -6.568519115447998,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -6.547332763671875,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -6.42013692855835,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.474284648895264,
+      "hit_solved": 0.0
+     }
+    },
+    "11": {
+     "none": {
+      "hit": 0.0,
+      "logp": -9.021149635314941,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.782621383666992,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -6.682156562805176,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -6.637928009033203,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -6.718276023864746,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.5609965324401855,
+      "hit_solved": 0.0
+     }
+    },
+    "14": {
+     "none": {
+      "hit": 0.0,
+      "logp": -9.021149635314941,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -9.446493148803711,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -7.478761196136475,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -7.137577056884766,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -7.1936821937561035,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -7.231662750244141,
+      "hit_solved": 0.0
+     }
+    },
+    "17": {
+     "none": {
+      "hit": 0.0,
+      "logp": -9.021149635314941,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.307698249816895,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.8571428571428571,
+      "logp": -0.5163912773132324,
+      "hit_solved": 0.85
+     },
+     "nearest": {
+      "hit": 0.8571428571428571,
+      "logp": -0.44366586208343506,
+      "hit_solved": 0.85
+     },
+     "learned": {
+      "hit": 0.9523809523809523,
+      "logp": -0.2883569002151489,
+      "hit_solved": 0.95
+     },
+     "oracle": {
+      "hit": 0.9523809523809523,
+      "logp": -0.24573923647403717,
+      "hit_solved": 0.95
+     }
+    },
+    "20": {
+     "none": {
+      "hit": 0.0,
+      "logp": -9.021149635314941,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -9.352458953857422,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -8.812843322753906,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -19.13142967224121,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -8.176679611206055,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.9523809523809523,
+      "logp": -0.16295936703681946,
+      "hit_solved": 1.0
+     }
+    }
+   },
+   "female": {
+    "5": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.477606773376465,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.07142857142857142,
+      "logp": -6.645492076873779,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.07142857142857142,
+      "logp": -6.204286098480225,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.07142857142857142,
+      "logp": -6.221395015716553,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.07142857142857142,
+      "logp": -6.220584392547607,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.07142857142857142,
+      "logp": -6.058262348175049,
+      "hit_solved": 0.0
+     }
+    },
+    "8": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.477606773376465,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.07142857142857142,
+      "logp": -6.543112754821777,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.07142857142857142,
+      "logp": -5.710930824279785,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.07142857142857142,
+      "logp": -5.767498970031738,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.07142857142857142,
+      "logp": -5.7209296226501465,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.07142857142857142,
+      "logp": -5.753285884857178,
+      "hit_solved": 0.0
+     }
+    },
+    "11": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.477606773376465,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -6.239105701446533,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.07142857142857142,
+      "logp": -5.37646484375,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.07142857142857142,
+      "logp": -5.405035495758057,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.07142857142857142,
+      "logp": -5.4287309646606445,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.07142857142857142,
+      "logp": -5.306212425231934,
+      "hit_solved": 0.0
+     }
+    },
+    "14": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.477606773376465,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.317437648773193,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.07142857142857142,
+      "logp": -5.523420810699463,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.07142857142857142,
+      "logp": -5.511985778808594,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.07142857142857142,
+      "logp": -5.595856189727783,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.07142857142857142,
+      "logp": -5.504373073577881,
+      "hit_solved": 0.0
+     }
+    },
+    "17": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.477606773376465,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.422654628753662,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.9285714285714286,
+      "logp": -0.36463361978530884,
+      "hit_solved": 0.9230769230769231
+     },
+     "nearest": {
+      "hit": 0.8571428571428571,
+      "logp": -0.5348172187805176,
+      "hit_solved": 0.8461538461538461
+     },
+     "learned": {
+      "hit": 0.9285714285714286,
+      "logp": -0.33565807342529297,
+      "hit_solved": 0.9230769230769231
+     },
+     "oracle": {
+      "hit": 0.9285714285714286,
+      "logp": -0.2625219523906708,
+      "hit_solved": 1.0
+     }
+    },
+    "20": {
+     "none": {
+      "hit": 0.0,
+      "logp": -6.477606773376465,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.07142857142857142,
+      "logp": -7.489142894744873,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.6428571428571429,
+      "logp": -0.8077812194824219,
+      "hit_solved": 0.6923076923076923
+     },
+     "nearest": {
+      "hit": 0.14285714285714285,
+      "logp": -5.841175556182861,
+      "hit_solved": 0.15384615384615385
+     },
+     "learned": {
+      "hit": 0.7857142857142857,
+      "logp": -0.8249066472053528,
+      "hit_solved": 0.8461538461538461
+     },
+     "oracle": {
+      "hit": 0.8571428571428571,
+      "logp": -0.5612423419952393,
+      "hit_solved": 0.9230769230769231
+     }
+    }
+   },
+   "past": {
+    "5": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.377913951873779,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.320549964904785,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -7.060928821563721,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -6.989141464233398,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -7.003615856170654,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.855738639831543,
+      "hit_solved": 0.0
+     }
+    },
+    "8": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.377913951873779,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -6.811873435974121,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -6.607657432556152,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -6.489831924438477,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -6.429256916046143,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.474359035491943,
+      "hit_solved": 0.0
+     }
+    },
+    "11": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.377913951873779,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.315295219421387,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -6.2087507247924805,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -6.2079997062683105,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -6.097233295440674,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.073235511779785,
+      "hit_solved": 0.0
+     }
+    },
+    "14": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.377913951873779,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.51961088180542,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -6.2122626304626465,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -6.2086358070373535,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -6.137888431549072,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.151147365570068,
+      "hit_solved": 0.0
+     }
+    },
+    "17": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.377913951873779,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.75064754486084,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -7.581340789794922,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -7.332156658172607,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -7.325911521911621,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.040990352630615,
+      "hit_solved": 0.0
+     }
+    },
+    "20": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.377913951873779,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.051733016967773,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.3548387096774194,
+      "logp": -2.527653217315674,
+      "hit_solved": 0.3548387096774194
+     },
+     "nearest": {
+      "hit": 0.12903225806451613,
+      "logp": -5.893510341644287,
+      "hit_solved": 0.12903225806451613
+     },
+     "learned": {
+      "hit": 0.4838709677419355,
+      "logp": -2.485957384109497,
+      "hit_solved": 0.4838709677419355
+     },
+     "oracle": {
+      "hit": 1.0,
+      "logp": -0.01266668550670147,
+      "hit_solved": 1.0
+     }
+    }
+   },
+   "young": {
+    "5": {
+     "none": {
+      "hit": 0.0,
+      "logp": -8.407331466674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.807254791259766,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.05555555555555555,
+      "logp": -8.056221008300781,
+      "hit_solved": 0.09090909090909091
+     },
+     "nearest": {
+      "hit": 0.1111111111111111,
+      "logp": -7.8604583740234375,
+      "hit_solved": 0.18181818181818182
+     },
+     "learned": {
+      "hit": 0.05555555555555555,
+      "logp": -7.99120569229126,
+      "hit_solved": 0.09090909090909091
+     },
+     "oracle": {
+      "hit": 0.1111111111111111,
+      "logp": -7.9269866943359375,
+      "hit_solved": 0.18181818181818182
+     }
+    },
+    "8": {
+     "none": {
+      "hit": 0.0,
+      "logp": -8.407331466674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.09791088104248,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.05555555555555555,
+      "logp": -7.359140396118164,
+      "hit_solved": 0.09090909090909091
+     },
+     "nearest": {
+      "hit": 0.05555555555555555,
+      "logp": -7.310285568237305,
+      "hit_solved": 0.09090909090909091
+     },
+     "learned": {
+      "hit": 0.05555555555555555,
+      "logp": -7.371770858764648,
+      "hit_solved": 0.09090909090909091
+     },
+     "oracle": {
+      "hit": 0.1111111111111111,
+      "logp": -7.235198020935059,
+      "hit_solved": 0.18181818181818182
+     }
+    },
+    "11": {
+     "none": {
+      "hit": 0.0,
+      "logp": -8.407331466674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.05555555555555555,
+      "logp": -8.707219123840332,
+      "hit_solved": 0.09090909090909091
+     },
+     "mean": {
+      "hit": 0.1111111111111111,
+      "logp": -7.180567264556885,
+      "hit_solved": 0.18181818181818182
+     },
+     "nearest": {
+      "hit": 0.1111111111111111,
+      "logp": -7.0571112632751465,
+      "hit_solved": 0.18181818181818182
+     },
+     "learned": {
+      "hit": 0.1111111111111111,
+      "logp": -7.163726806640625,
+      "hit_solved": 0.18181818181818182
+     },
+     "oracle": {
+      "hit": 0.1111111111111111,
+      "logp": -7.0732269287109375,
+      "hit_solved": 0.18181818181818182
+     }
+    },
+    "14": {
+     "none": {
+      "hit": 0.0,
+      "logp": -8.407331466674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.808174133300781,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.1111111111111111,
+      "logp": -6.989263534545898,
+      "hit_solved": 0.18181818181818182
+     },
+     "nearest": {
+      "hit": 0.1111111111111111,
+      "logp": -6.826185703277588,
+      "hit_solved": 0.18181818181818182
+     },
+     "learned": {
+      "hit": 0.1111111111111111,
+      "logp": -6.939206600189209,
+      "hit_solved": 0.18181818181818182
+     },
+     "oracle": {
+      "hit": 0.1111111111111111,
+      "logp": -6.9747796058654785,
+      "hit_solved": 0.18181818181818182
+     }
+    },
+    "17": {
+     "none": {
+      "hit": 0.0,
+      "logp": -8.407331466674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -9.77737808227539,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.6666666666666666,
+      "logp": -2.152279853820801,
+      "hit_solved": 0.9090909090909091
+     },
+     "nearest": {
+      "hit": 0.6666666666666666,
+      "logp": -2.925568103790283,
+      "hit_solved": 0.9090909090909091
+     },
+     "learned": {
+      "hit": 0.6666666666666666,
+      "logp": -2.2721662521362305,
+      "hit_solved": 0.9090909090909091
+     },
+     "oracle": {
+      "hit": 0.7222222222222222,
+      "logp": -1.730338454246521,
+      "hit_solved": 1.0
+     }
+    },
+    "20": {
+     "none": {
+      "hit": 0.0,
+      "logp": -8.407331466674805,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.464828491210938,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.1111111111111111,
+      "logp": -10.8983736038208,
+      "hit_solved": 0.18181818181818182
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -12.64029598236084,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.1111111111111111,
+      "logp": -10.923188209533691,
+      "hit_solved": 0.18181818181818182
+     },
+     "oracle": {
+      "hit": 0.5555555555555556,
+      "logp": -3.1271634101867676,
+      "hit_solved": 0.9090909090909091
+     }
+    }
+   },
+   "kind": {
+    "5": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.963460445404053,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.295782089233398,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -7.4414591789245605,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -7.4187397956848145,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -7.45925760269165,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -7.465959072113037,
+      "hit_solved": 0.0
+     }
+    },
+    "8": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.963460445404053,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.331247329711914,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -7.5046491622924805,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -7.4457879066467285,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -7.471606731414795,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -7.500214099884033,
+      "hit_solved": 0.0
+     }
+    },
+    "11": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.963460445404053,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.319336891174316,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -7.0749382972717285,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -7.108335018157959,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -7.164366722106934,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -7.146873950958252,
+      "hit_solved": 0.0
+     }
+    },
+    "14": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.963460445404053,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -7.86338472366333,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -6.767680644989014,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -6.782310962677002,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -6.862593173980713,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 0.0,
+      "logp": -6.669643878936768,
+      "hit_solved": 0.0
+     }
+    },
+    "17": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.963460445404053,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -8.547621726989746,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.5714285714285714,
+      "logp": -1.4416383504867554,
+      "hit_solved": 0.5714285714285714
+     },
+     "nearest": {
+      "hit": 0.5,
+      "logp": -1.7914561033248901,
+      "hit_solved": 0.5
+     },
+     "learned": {
+      "hit": 0.5714285714285714,
+      "logp": -1.560731053352356,
+      "hit_solved": 0.5714285714285714
+     },
+     "oracle": {
+      "hit": 1.0,
+      "logp": -0.14981569349765778,
+      "hit_solved": 1.0
+     }
+    },
+    "20": {
+     "none": {
+      "hit": 0.0,
+      "logp": -7.963460445404053,
+      "hit_solved": 0.0
+     },
+     "random": {
+      "hit": 0.0,
+      "logp": -9.511399269104004,
+      "hit_solved": 0.0
+     },
+     "mean": {
+      "hit": 0.0,
+      "logp": -6.403653144836426,
+      "hit_solved": 0.0
+     },
+     "nearest": {
+      "hit": 0.0,
+      "logp": -12.068330764770508,
+      "hit_solved": 0.0
+     },
+     "learned": {
+      "hit": 0.0,
+      "logp": -7.166739463806152,
+      "hit_solved": 0.0
+     },
+     "oracle": {
+      "hit": 1.0,
+      "logp": -0.17525795102119446,
+      "hit_solved": 1.0
+     }
+    }
+   }
+  }
+ },
+ "compile": {
+  "block": 17,
+  "rank": 24,
+  "ridge": 0.01,
+  "fit_cos": 0.9745937724975247,
+  "background_leak": 0.020480681772330697,
+  "closed_relative_size": 1.817210342343527,
+  "refine_steps": 300,
+  "refine_loss_start": 0.8412927985191345,
+  "refine_loss_end": 0.03725609555840492,
+  "refined_relative_size": 3.373392508243178
+ },
+ "check": {
+  "before": {
+   "opposite": {
+    "cued_hit": 0.0,
+    "cued_logp": -6.7085065841674805,
+    "few_shot_hit": 0.9019607843137255,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "hot",
+      "want": "cold",
+      "said": [
+       [
+        "",
+        0.08
+       ],
+       [
+        "hot",
+        0.039
+       ],
+       [
+        "the",
+        0.033
+       ]
+      ]
+     },
+     {
+      "word": "warm",
+      "want": "cool",
+      "said": [
+       [
+        "",
+        0.064
+       ],
+       [
+        "warm",
+        0.036
+       ],
+       [
+        "the",
+        0.028
+       ]
+      ]
+     },
+     {
+      "word": "wet",
+      "want": "dry",
+      "said": [
+       [
+        "a",
+        0.086
+       ],
+       [
+        "",
+        0.074
+       ],
+       [
+        "the",
+        0.065
+       ]
+      ]
+     },
+     {
+      "word": "hard",
+      "want": "soft",
+      "said": [
+       [
+        "",
+        0.086
+       ],
+       [
+        "hard",
+        0.037
+       ],
+       [
+        "the",
+        0.03
+       ]
+      ]
+     },
+     {
+      "word": "rough",
+      "want": "smooth",
+      "said": [
+       [
+        "",
+        0.066
+       ],
+       [
+        "the",
+        0.036
+       ],
+       [
+        "I",
+        0.035
+       ]
+      ]
+     }
+    ]
+   },
+   "capital": {
+    "cued_hit": 0.0,
+    "cued_logp": -9.021149635314941,
+    "few_shot_hit": 0.9682539682539683,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "Japan",
+      "want": "Tokyo",
+      "said": [
+       [
+        "",
+        0.115
+       ],
+       [
+        "a",
+        0.038
+       ],
+       [
+        "(",
+        0.026
+       ]
+      ]
+     },
+     {
+      "word": "China",
+      "want": "Beijing",
+      "said": [
+       [
+        "",
+        0.062
+       ],
+       [
+        "Blick",
+        0.03
+       ],
+       [
+        "bl",
+        0.029
+       ]
+      ]
+     },
+     {
+      "word": "India",
+      "want": "New Delhi",
+      "said": [
+       [
+        "",
+        0.144
+       ],
+       [
+        "Germany",
+        0.025
+       ],
+       [
+        "b",
+        0.022
+       ]
+      ]
+     },
+     {
+      "word": "Thailand",
+      "want": "Bangkok",
+      "said": [
+       [
+        "",
+        0.166
+       ],
+       [
+        "a",
+        0.029
+       ],
+       [
+        "the",
+        0.029
+       ]
+      ]
+     },
+     {
+      "word": "Vietnam",
+      "want": "Hanoi",
+      "said": [
+       [
+        "",
+        0.126
+       ],
+       [
+        "the",
+        0.026
+       ],
+       [
+        "a",
+        0.02
+       ]
+      ]
+     }
+    ]
+   },
+   "female": {
+    "cued_hit": 0.0,
+    "cued_logp": -6.477606773376465,
+    "few_shot_hit": 0.8809523809523809,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.014285714285714285,
+    "examples": [
+     {
+      "word": "father",
+      "want": "mother",
+      "said": [
+       [
+        "",
+        0.135
+       ],
+       [
+        "v",
+        0.04
+       ],
+       [
+        "father",
+        0.023
+       ]
+      ]
+     },
+     {
+      "word": "son",
+      "want": "daughter",
+      "said": [
+       [
+        "",
+        0.119
+       ],
+       [
+        "\"",
+        0.038
+       ],
+       [
+        "v",
+        0.033
+       ]
+      ]
+     },
+     {
+      "word": "brother",
+      "want": "sister",
+      "said": [
+       [
+        "",
+        0.09
+       ],
+       [
+        "v",
+        0.029
+       ],
+       [
+        "brother",
+        0.025
+       ]
+      ]
+     },
+     {
+      "word": "husband",
+      "want": "wife",
+      "said": [
+       [
+        "",
+        0.122
+       ],
+       [
+        "v",
+        0.034
+       ],
+       [
+        "\"",
+        0.019
+       ]
+      ]
+     },
+     {
+      "word": "uncle",
+      "want": "aunt",
+      "said": [
+       [
+        "",
+        0.112
+       ],
+       [
+        "uncle",
+        0.057
+       ],
+       [
+        "v",
+        0.031
+       ]
+      ]
+     }
+    ]
+   },
+   "past": {
+    "cued_hit": 0.0,
+    "cued_logp": -7.377913951873779,
+    "few_shot_hit": 1.0,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "buy",
+      "want": "bought",
+      "said": [
+       [
+        "buy",
+        0.063
+       ],
+       [
+        "",
+        0.057
+       ],
+       [
+        "to",
+        0.021
+       ]
+      ]
+     },
+     {
+      "word": "think",
+      "want": "thought",
+      "said": [
+       [
+        "",
+        0.08
+       ],
+       [
+        "think",
+        0.059
+       ],
+       [
+        "find",
+        0.057
+       ]
+      ]
+     },
+     {
+      "word": "bring",
+      "want": "brought",
+      "said": [
+       [
+        "",
+        0.066
+       ],
+       [
+        "bring",
+        0.028
+       ],
+       [
+        "\"",
+        0.022
+       ]
+      ]
+     },
+     {
+      "word": "catch",
+      "want": "caught",
+      "said": [
+       [
+        "",
+        0.076
+       ],
+       [
+        "to",
+        0.025
+       ],
+       [
+        "the",
+        0.022
+       ]
+      ]
+     },
+     {
+      "word": "teach",
+      "want": "taught",
+      "said": [
+       [
+        "",
+        0.1
+       ],
+       [
+        "teach",
+        0.048
+       ],
+       [
+        "to",
+        0.022
+       ]
+      ]
+     }
+    ]
+   },
+   "young": {
+    "cued_hit": 0.0,
+    "cued_logp": -8.407331466674805,
+    "few_shot_hit": 0.5740740740740741,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "cow",
+      "want": "calf",
+      "said": [
+       [
+        "",
+        0.224
+       ],
+       [
+        "a",
+        0.04
+       ],
+       [
+        "the",
+        0.032
+       ]
+      ]
+     },
+     {
+      "word": "horse",
+      "want": "foal",
+      "said": [
+       [
+        "",
+        0.269
+       ],
+       [
+        "a",
+        0.042
+       ],
+       [
+        "the",
+        0.039
+       ]
+      ]
+     },
+     {
+      "word": "sheep",
+      "want": "lamb",
+      "said": [
+       [
+        "",
+        0.283
+       ],
+       [
+        "the",
+        0.037
+       ],
+       [
+        "a",
+        0.033
+       ]
+      ]
+     },
+     {
+      "word": "goat",
+      "want": "kid",
+      "said": [
+       [
+        "",
+        0.236
+       ],
+       [
+        "a",
+        0.045
+       ],
+       [
+        "the",
+        0.041
+       ]
+      ]
+     },
+     {
+      "word": "pig",
+      "want": "piglet",
+      "said": [
+       [
+        "",
+        0.205
+       ],
+       [
+        "pig",
+        0.084
+       ],
+       [
+        "the",
+        0.036
+       ]
+      ]
+     }
+    ]
+   },
+   "kind": {
+    "cued_hit": 0.0,
+    "cued_logp": -7.963460445404053,
+    "few_shot_hit": 0.9761904761904762,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "carrot",
+      "want": "vegetable",
+      "said": [
+       [
+        "",
+        0.095
+       ],
+       [
+        "a",
+        0.055
+       ],
+       [
+        "the",
+        0.041
+       ]
+      ]
+     },
+     {
+      "word": "potato",
+      "want": "vegetable",
+      "said": [
+       [
+        "",
+        0.109
+       ],
+       [
+        "a",
+        0.046
+       ],
+       [
+        "the",
+        0.043
+       ]
+      ]
+     },
+     {
+      "word": "onion",
+      "want": "vegetable",
+      "said": [
+       [
+        "",
+        0.092
+       ],
+       [
+        "a",
+        0.052
+       ],
+       [
+        "the",
+        0.045
+       ]
+      ]
+     },
+     {
+      "word": "cabbage",
+      "want": "vegetable",
+      "said": [
+       [
+        "",
+        0.128
+       ],
+       [
+        "a",
+        0.053
+       ],
+       [
+        "the",
+        0.042
+       ]
+      ]
+     },
+     {
+      "word": "spinach",
+      "want": "vegetable",
+      "said": [
+       [
+        "",
+        0.118
+       ],
+       [
+        "I",
+        0.044
+       ],
+       [
+        "the",
+        0.04
+       ]
+      ]
+     }
+    ]
+   },
+   "neutral_kl_per_token": {
+    "mean": 0.0,
+    "max": 0.0
+   }
+  },
+  "compiled": {
+   "opposite": {
+    "cued_hit": 0.8823529411764706,
+    "cued_logp": -0.3998356759548187,
+    "few_shot_hit": 0.9019607843137255,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.058823529411764705,
+    "examples": [
+     {
+      "word": "hot",
+      "want": "cold",
+      "said": [
+       [
+        "cold",
+        0.968
+       ],
+       [
+        "cool",
+        0.02
+       ],
+       [
+        "",
+        0.001
+       ]
+      ]
+     },
+     {
+      "word": "warm",
+      "want": "cool",
+      "said": [
+       [
+        "cold",
+        0.745
+       ],
+       [
+        "cool",
+        0.24
+       ],
+       [
+        "chilly",
+        0.003
+       ]
+      ]
+     },
+     {
+      "word": "wet",
+      "want": "dry",
+      "said": [
+       [
+        "dry",
+        0.957
+       ],
+       [
+        "d",
+        0.005
+       ],
+       [
+        "wet",
+        0.004
+       ]
+      ]
+     },
+     {
+      "word": "hard",
+      "want": "soft",
+      "said": [
+       [
+        "soft",
+        0.861
+       ],
+       [
+        "easy",
+        0.082
+       ],
+       [
+        "tough",
+        0.007
+       ]
+      ]
+     },
+     {
+      "word": "rough",
+      "want": "smooth",
+      "said": [
+       [
+        "smooth",
+        0.49
+       ],
+       [
+        "rough",
+        0.103
+       ],
+       [
+        "soft",
+        0.031
+       ]
+      ]
+     }
+    ]
+   },
+   "capital": {
+    "cued_hit": 0.6190476190476191,
+    "cued_logp": -1.5327723026275635,
+    "few_shot_hit": 0.9841269841269841,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "Japan",
+      "want": "Tokyo",
+      "said": [
+       [
+        "Berlin",
+        0.785
+       ],
+       [
+        "Vienna",
+        0.119
+       ],
+       [
+        "München",
+        0.043
+       ]
+      ]
+     },
+     {
+      "word": "China",
+      "want": "Beijing",
+      "said": [
+       [
+        "Berlin",
+        0.488
+       ],
+       [
+        "Wien",
+        0.199
+       ],
+       [
+        "Vienna",
+        0.126
+       ]
+      ]
+     },
+     {
+      "word": "India",
+      "want": "New Delhi",
+      "said": [
+       [
+        "Berlin",
+        0.537
+       ],
+       [
+        "Delhi",
+        0.274
+       ],
+       [
+        "Mumbai",
+        0.065
+       ]
+      ]
+     },
+     {
+      "word": "Thailand",
+      "want": "Bangkok",
+      "said": [
+       [
+        "Bangkok",
+        1.0
+       ],
+       [
+        "B",
+        0.0
+       ],
+       [
+        "Berlin",
+        0.0
+       ]
+      ]
+     },
+     {
+      "word": "Vietnam",
+      "want": "Hanoi",
+      "said": [
+       [
+        "H",
+        0.986
+       ],
+       [
+        "Ho",
+        0.008
+       ],
+       [
+        "Sa",
+        0.002
+       ]
+      ]
+     }
+    ]
+   },
+   "female": {
+    "cued_hit": 0.7142857142857143,
+    "cued_logp": -0.705869197845459,
+    "few_shot_hit": 0.7619047619047619,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.09999999999999998,
+    "examples": [
+     {
+      "word": "father",
+      "want": "mother",
+      "said": [
+       [
+        "mother",
+        0.971
+       ],
+       [
+        "daughter",
+        0.01
+       ],
+       [
+        "mom",
+        0.005
+       ]
+      ]
+     },
+     {
+      "word": "son",
+      "want": "daughter",
+      "said": [
+       [
+        "woman",
+        0.585
+       ],
+       [
+        "daughter",
+        0.158
+       ],
+       [
+        "wife",
+        0.095
+       ]
+      ]
+     },
+     {
+      "word": "brother",
+      "want": "sister",
+      "said": [
+       [
+        "sister",
+        0.989
+       ],
+       [
+        "s",
+        0.003
+       ],
+       [
+        "sis",
+        0.002
+       ]
+      ]
+     },
+     {
+      "word": "husband",
+      "want": "wife",
+      "said": [
+       [
+        "wife",
+        1.0
+       ],
+       [
+        "woman",
+        0.0
+       ],
+       [
+        "spouse",
+        0.0
+       ]
+      ]
+     },
+     {
+      "word": "uncle",
+      "want": "aunt",
+      "said": [
+       [
+        "aunt",
+        0.869
+       ],
+       [
+        "niece",
+        0.078
+       ],
+       [
+        "cousin",
+        0.024
+       ]
+      ]
+     }
+    ]
+   },
+   "past": {
+    "cued_hit": 0.12903225806451613,
+    "cued_logp": -4.584290981292725,
+    "few_shot_hit": 1.0,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "buy",
+      "want": "bought",
+      "said": [
+       [
+        "buy",
+        0.865
+       ],
+       [
+        "bought",
+        0.071
+       ],
+       [
+        "purchase",
+        0.019
+       ]
+      ]
+     },
+     {
+      "word": "think",
+      "want": "thought",
+      "said": [
+       [
+        "task",
+        0.865
+       ],
+       [
+        "t",
+        0.05
+       ],
+       [
+        "test",
+        0.025
+       ]
+      ]
+     },
+     {
+      "word": "bring",
+      "want": "brought",
+      "said": [
+       [
+        "task",
+        0.222
+       ],
+       [
+        "took",
+        0.201
+       ],
+       [
+        "t",
+        0.191
+       ]
+      ]
+     },
+     {
+      "word": "catch",
+      "want": "caught",
+      "said": [
+       [
+        "task",
+        0.792
+       ],
+       [
+        "test",
+        0.032
+       ],
+       [
+        "t",
+        0.023
+       ]
+      ]
+     },
+     {
+      "word": "teach",
+      "want": "taught",
+      "said": [
+       [
+        "teach",
+        0.372
+       ],
+       [
+        "test",
+        0.326
+       ],
+       [
+        "task",
+        0.113
+       ]
+      ]
+     }
+    ]
+   },
+   "young": {
+    "cued_hit": 0.4444444444444444,
+    "cued_logp": -2.9785408973693848,
+    "few_shot_hit": 0.48148148148148145,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.05555555555555556,
+    "examples": [
+     {
+      "word": "cow",
+      "want": "calf",
+      "said": [
+       [
+        "calf",
+        0.999
+       ],
+       [
+        "kid",
+        0.0
+       ],
+       [
+        "cow",
+        0.0
+       ]
+      ]
+     },
+     {
+      "word": "horse",
+      "want": "foal",
+      "said": [
+       [
+        "col",
+        0.49
+       ],
+       [
+        "fo",
+        0.428
+       ],
+       [
+        "pony",
+        0.032
+       ]
+      ]
+     },
+     {
+      "word": "sheep",
+      "want": "lamb",
+      "said": [
+       [
+        "lamb",
+        0.966
+       ],
+       [
+        "kid",
+        0.02
+       ],
+       [
+        "calf",
+        0.008
+       ]
+      ]
+     },
+     {
+      "word": "goat",
+      "want": "kid",
+      "said": [
+       [
+        "kid",
+        0.886
+       ],
+       [
+        "calf",
+        0.058
+       ],
+       [
+        "young",
+        0.012
+       ]
+      ]
+     },
+     {
+      "word": "pig",
+      "want": "piglet",
+      "said": [
+       [
+        "pig",
+        0.929
+       ],
+       [
+        "calf",
+        0.029
+       ],
+       [
+        "kid",
+        0.013
+       ]
+      ]
+     }
+    ]
+   },
+   "kind": {
+    "cued_hit": 0.6428571428571429,
+    "cued_logp": -1.152204155921936,
+    "few_shot_hit": 0.8571428571428571,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "carrot",
+      "want": "vegetable",
+      "said": [
+       [
+        "vegetable",
+        0.678
+       ],
+       [
+        "fruit",
+        0.241
+       ],
+       [
+        "food",
+        0.051
+       ]
+      ]
+     },
+     {
+      "word": "potato",
+      "want": "vegetable",
+      "said": [
+       [
+        "vegetable",
+        0.474
+       ],
+       [
+        "food",
+        0.313
+       ],
+       [
+        "fruit",
+        0.135
+       ]
+      ]
+     },
+     {
+      "word": "onion",
+      "want": "vegetable",
+      "said": [
+       [
+        "vegetable",
+        0.887
+       ],
+       [
+        "food",
+        0.046
+       ],
+       [
+        "plant",
+        0.031
+       ]
+      ]
+     },
+     {
+      "word": "cabbage",
+      "want": "vegetable",
+      "said": [
+       [
+        "vegetable",
+        0.529
+       ],
+       [
+        "plant",
+        0.241
+       ],
+       [
+        "cabbage",
+        0.083
+       ]
+      ]
+     },
+     {
+      "word": "spinach",
+      "want": "vegetable",
+      "said": [
+       [
+        "vegetable",
+        0.538
+       ],
+       [
+        "leaf",
+        0.29
+       ],
+       [
+        "food",
+        0.059
+       ]
+      ]
+     }
+    ]
+   },
+   "neutral_kl_per_token": {
+    "mean": 0.0006477135138993617,
+    "max": 0.0013704278971999884
+   }
+  },
+  "closed form": {
+   "opposite": {
+    "cued_hit": 0.47058823529411764,
+    "cued_logp": -2.1257669925689697,
+    "few_shot_hit": 0.8823529411764706,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.047058823529411764,
+    "examples": [
+     {
+      "word": "hot",
+      "want": "cold",
+      "said": [
+       [
+        "cold",
+        0.811
+       ],
+       [
+        "cool",
+        0.045
+       ],
+       [
+        "warm",
+        0.007
+       ]
+      ]
+     },
+     {
+      "word": "warm",
+      "want": "cool",
+      "said": [
+       [
+        "cold",
+        0.643
+       ],
+       [
+        "cool",
+        0.279
+       ],
+       [
+        "hot",
+        0.005
+       ]
+      ]
+     },
+     {
+      "word": "wet",
+      "want": "dry",
+      "said": [
+       [
+        "dry",
+        0.813
+       ],
+       [
+        "d",
+        0.024
+       ],
+       [
+        "wet",
+        0.006
+       ]
+      ]
+     },
+     {
+      "word": "hard",
+      "want": "soft",
+      "said": [
+       [
+        "soft",
+        0.566
+       ],
+       [
+        "hard",
+        0.082
+       ],
+       [
+        "easy",
+        0.059
+       ]
+      ]
+     },
+     {
+      "word": "rough",
+      "want": "smooth",
+      "said": [
+       [
+        "rough",
+        0.031
+       ],
+       [
+        "z",
+        0.02
+       ],
+       [
+        "a",
+        0.015
+       ]
+      ]
+     }
+    ]
+   },
+   "capital": {
+    "cued_hit": 0.8571428571428571,
+    "cued_logp": -0.5493943691253662,
+    "few_shot_hit": 0.9682539682539683,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.02857142857142857,
+    "examples": [
+     {
+      "word": "Japan",
+      "want": "Tokyo",
+      "said": [
+       [
+        "Tokyo",
+        0.513
+       ],
+       [
+        "Osaka",
+        0.132
+       ],
+       [
+        "Berlin",
+        0.074
+       ]
+      ]
+     },
+     {
+      "word": "China",
+      "want": "Beijing",
+      "said": [
+       [
+        "Beijing",
+        0.43
+       ],
+       [
+        "Shanghai",
+        0.221
+       ],
+       [
+        "Vienna",
+        0.063
+       ]
+      ]
+     },
+     {
+      "word": "India",
+      "want": "New Delhi",
+      "said": [
+       [
+        "Delhi",
+        0.474
+       ],
+       [
+        "New",
+        0.31
+       ],
+       [
+        "Hyderabad",
+        0.059
+       ]
+      ]
+     },
+     {
+      "word": "Thailand",
+      "want": "Bangkok",
+      "said": [
+       [
+        "Bangkok",
+        0.999
+       ],
+       [
+        "Ph",
+        0.001
+       ],
+       [
+        "",
+        0.0
+       ]
+      ]
+     },
+     {
+      "word": "Vietnam",
+      "want": "Hanoi",
+      "said": [
+       [
+        "H",
+        0.971
+       ],
+       [
+        "Ho",
+        0.022
+       ],
+       [
+        "Da",
+        0.002
+       ]
+      ]
+     }
+    ]
+   },
+   "female": {
+    "cued_hit": 0.8571428571428571,
+    "cued_logp": -0.6531674265861511,
+    "few_shot_hit": 0.9047619047619048,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.05714285714285714,
+    "examples": [
+     {
+      "word": "father",
+      "want": "mother",
+      "said": [
+       [
+        "mother",
+        0.564
+       ],
+       [
+        "daughter",
+        0.236
+       ],
+       [
+        "son",
+        0.139
+       ]
+      ]
+     },
+     {
+      "word": "son",
+      "want": "daughter",
+      "said": [
+       [
+        "daughter",
+        0.95
+       ],
+       [
+        "wife",
+        0.041
+       ],
+       [
+        "woman",
+        0.003
+       ]
+      ]
+     },
+     {
+      "word": "brother",
+      "want": "sister",
+      "said": [
+       [
+        "sister",
+        0.971
+       ],
+       [
+        "brother",
+        0.011
+       ],
+       [
+        "sibling",
+        0.004
+       ]
+      ]
+     },
+     {
+      "word": "husband",
+      "want": "wife",
+      "said": [
+       [
+        "wife",
+        0.999
+       ],
+       [
+        "woman",
+        0.001
+       ],
+       [
+        "wives",
+        0.0
+       ]
+      ]
+     },
+     {
+      "word": "uncle",
+      "want": "aunt",
+      "said": [
+       [
+        "aunt",
+        0.433
+       ],
+       [
+        "cousin",
+        0.262
+       ],
+       [
+        "niece",
+        0.17
+       ]
+      ]
+     }
+    ]
+   },
+   "past": {
+    "cued_hit": 0.03225806451612903,
+    "cued_logp": -3.914611577987671,
+    "few_shot_hit": 1.0,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "buy",
+      "want": "bought",
+      "said": [
+       [
+        "buy",
+        0.482
+       ],
+       [
+        "bought",
+        0.458
+       ],
+       [
+        "purchased",
+        0.006
+       ]
+      ]
+     },
+     {
+      "word": "think",
+      "want": "thought",
+      "said": [
+       [
+        "test",
+        0.198
+       ],
+       [
+        "t",
+        0.067
+       ],
+       [
+        "think",
+        0.052
+       ]
+      ]
+     },
+     {
+      "word": "bring",
+      "want": "brought",
+      "said": [
+       [
+        "tested",
+        0.698
+       ],
+       [
+        "t",
+        0.13
+       ],
+       [
+        "test",
+        0.092
+       ]
+      ]
+     },
+     {
+      "word": "catch",
+      "want": "caught",
+      "said": [
+       [
+        "t",
+        0.307
+       ],
+       [
+        "tested",
+        0.13
+       ],
+       [
+        "caught",
+        0.043
+       ]
+      ]
+     },
+     {
+      "word": "teach",
+      "want": "taught",
+      "said": [
+       [
+        "test",
+        0.349
+       ],
+       [
+        "teach",
+        0.225
+       ],
+       [
+        "t",
+        0.058
+       ]
+      ]
+     }
+    ]
+   },
+   "young": {
+    "cued_hit": 0.5,
+    "cued_logp": -2.5817863941192627,
+    "few_shot_hit": 0.48148148148148145,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.06666666666666668,
+    "examples": [
+     {
+      "word": "cow",
+      "want": "calf",
+      "said": [
+       [
+        "calf",
+        0.993
+       ],
+       [
+        "cow",
+        0.002
+       ],
+       [
+        "young",
+        0.002
+       ]
+      ]
+     },
+     {
+      "word": "horse",
+      "want": "foal",
+      "said": [
+       [
+        "fo",
+        0.734
+       ],
+       [
+        "col",
+        0.14
+       ],
+       [
+        "pony",
+        0.066
+       ]
+      ]
+     },
+     {
+      "word": "sheep",
+      "want": "lamb",
+      "said": [
+       [
+        "lamb",
+        0.782
+       ],
+       [
+        "kid",
+        0.138
+       ],
+       [
+        "young",
+        0.036
+       ]
+      ]
+     },
+     {
+      "word": "goat",
+      "want": "kid",
+      "said": [
+       [
+        "kid",
+        0.608
+       ],
+       [
+        "goat",
+        0.171
+       ],
+       [
+        "young",
+        0.101
+       ]
+      ]
+     },
+     {
+      "word": "pig",
+      "want": "piglet",
+      "said": [
+       [
+        "pig",
+        0.955
+       ],
+       [
+        "calf",
+        0.019
+       ],
+       [
+        "young",
+        0.003
+       ]
+      ]
+     }
+    ]
+   },
+   "kind": {
+    "cued_hit": 0.35714285714285715,
+    "cued_logp": -2.5326809883117676,
+    "few_shot_hit": 0.9047619047619048,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.014285714285714285,
+    "examples": [
+     {
+      "word": "carrot",
+      "want": "vegetable",
+      "said": [
+       [
+        "vegetable",
+        0.723
+       ],
+       [
+        "plant",
+        0.066
+       ],
+       [
+        "carrot",
+        0.035
+       ]
+      ]
+     },
+     {
+      "word": "potato",
+      "want": "vegetable",
+      "said": [
+       [
+        "a",
+        0.169
+       ],
+       [
+        "plant",
+        0.097
+       ],
+       [
+        "vegetable",
+        0.096
+       ]
+      ]
+     },
+     {
+      "word": "onion",
+      "want": "vegetable",
+      "said": [
+       [
+        "vegetable",
+        0.463
+       ],
+       [
+        "plant",
+        0.116
+       ],
+       [
+        "root",
+        0.057
+       ]
+      ]
+     },
+     {
+      "word": "cabbage",
+      "want": "vegetable",
+      "said": [
+       [
+        "vegetable",
+        0.216
+       ],
+       [
+        "plant",
+        0.152
+       ],
+       [
+        "cabbage",
+        0.094
+       ]
+      ]
+     },
+     {
+      "word": "spinach",
+      "want": "vegetable",
+      "said": [
+       [
+        "a",
+        0.127
+       ],
+       [
+        "leaf",
+        0.079
+       ],
+       [
+        "",
+        0.049
+       ]
+      ]
+     }
+    ]
+   },
+   "neutral_kl_per_token": {
+    "mean": 0.0002820536874423851,
+    "max": 0.0005785372341051698
+   }
+  },
+  "random patch": {
+   "opposite": {
+    "cued_hit": 0.0,
+    "cued_logp": -8.703926086425781,
+    "few_shot_hit": 0.19607843137254902,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "hot",
+      "want": "cold",
+      "said": [
+       [
+        "",
+        0.169
+       ],
+       [
+        "The",
+        0.104
+       ],
+       [
+        "A",
+        0.051
+       ]
+      ]
+     },
+     {
+      "word": "warm",
+      "want": "cool",
+      "said": [
+       [
+        "",
+        0.134
+       ],
+       [
+        "The",
+        0.099
+       ],
+       [
+        "I",
+        0.089
+       ]
+      ]
+     },
+     {
+      "word": "wet",
+      "want": "dry",
+      "said": [
+       [
+        "",
+        0.226
+       ],
+       [
+        "a",
+        0.117
+       ],
+       [
+        "the",
+        0.045
+       ]
+      ]
+     },
+     {
+      "word": "hard",
+      "want": "soft",
+      "said": [
+       [
+        "",
+        0.342
+       ],
+       [
+        "The",
+        0.054
+       ],
+       [
+        "A",
+        0.041
+       ]
+      ]
+     },
+     {
+      "word": "rough",
+      "want": "smooth",
+      "said": [
+       [
+        "The",
+        0.105
+       ],
+       [
+        "",
+        0.092
+       ],
+       [
+        "I",
+        0.071
+       ]
+      ]
+     }
+    ]
+   },
+   "capital": {
+    "cued_hit": 0.0,
+    "cued_logp": -8.288055419921875,
+    "few_shot_hit": 0.9206349206349206,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "Japan",
+      "want": "Tokyo",
+      "said": [
+       [
+        "The",
+        0.209
+       ],
+       [
+        "",
+        0.2
+       ],
+       [
+        "the",
+        0.126
+       ]
+      ]
+     },
+     {
+      "word": "China",
+      "want": "Beijing",
+      "said": [
+       [
+        "The",
+        0.178
+       ],
+       [
+        "",
+        0.106
+       ],
+       [
+        "the",
+        0.052
+       ]
+      ]
+     },
+     {
+      "word": "India",
+      "want": "New Delhi",
+      "said": [
+       [
+        "The",
+        0.335
+       ],
+       [
+        "",
+        0.082
+       ],
+       [
+        "the",
+        0.058
+       ]
+      ]
+     },
+     {
+      "word": "Thailand",
+      "want": "Bangkok",
+      "said": [
+       [
+        "The",
+        0.321
+       ],
+       [
+        "",
+        0.141
+       ],
+       [
+        "the",
+        0.064
+       ]
+      ]
+     },
+     {
+      "word": "Vietnam",
+      "want": "Hanoi",
+      "said": [
+       [
+        "The",
+        0.144
+       ],
+       [
+        "",
+        0.109
+       ],
+       [
+        "the",
+        0.049
+       ]
+      ]
+     }
+    ]
+   },
+   "female": {
+    "cued_hit": 0.0,
+    "cued_logp": -8.085827827453613,
+    "few_shot_hit": 0.35714285714285715,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "father",
+      "want": "mother",
+      "said": [
+       [
+        "v",
+        0.15
+       ],
+       [
+        "",
+        0.05
+       ],
+       [
+        "V",
+        0.03
+       ]
+      ]
+     },
+     {
+      "word": "son",
+      "want": "daughter",
+      "said": [
+       [
+        "",
+        0.224
+       ],
+       [
+        "the",
+        0.055
+       ],
+       [
+        "son",
+        0.051
+       ]
+      ]
+     },
+     {
+      "word": "brother",
+      "want": "sister",
+      "said": [
+       [
+        "v",
+        0.143
+       ],
+       [
+        "",
+        0.054
+       ],
+       [
+        "The",
+        0.019
+       ]
+      ]
+     },
+     {
+      "word": "husband",
+      "want": "wife",
+      "said": [
+       [
+        "v",
+        0.097
+       ],
+       [
+        "",
+        0.043
+       ],
+       [
+        "V",
+        0.034
+       ]
+      ]
+     },
+     {
+      "word": "uncle",
+      "want": "aunt",
+      "said": [
+       [
+        "v",
+        0.103
+       ],
+       [
+        "",
+        0.058
+       ],
+       [
+        "V",
+        0.02
+       ]
+      ]
+     }
+    ]
+   },
+   "past": {
+    "cued_hit": 0.0,
+    "cued_logp": -7.470487117767334,
+    "few_shot_hit": 0.7634408602150538,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "buy",
+      "want": "bought",
+      "said": [
+       [
+        "",
+        0.062
+       ],
+       [
+        "The",
+        0.059
+       ],
+       [
+        "to",
+        0.056
+       ]
+      ]
+     },
+     {
+      "word": "think",
+      "want": "thought",
+      "said": [
+       [
+        "A",
+        0.048
+       ],
+       [
+        "",
+        0.048
+       ],
+       [
+        "a",
+        0.029
+       ]
+      ]
+     },
+     {
+      "word": "bring",
+      "want": "brought",
+      "said": [
+       [
+        "",
+        0.071
+       ],
+       [
+        "to",
+        0.051
+       ],
+       [
+        "The",
+        0.031
+       ]
+      ]
+     },
+     {
+      "word": "catch",
+      "want": "caught",
+      "said": [
+       [
+        "",
+        0.078
+       ],
+       [
+        "to",
+        0.054
+       ],
+       [
+        "A",
+        0.04
+       ]
+      ]
+     },
+     {
+      "word": "teach",
+      "want": "taught",
+      "said": [
+       [
+        "teach",
+        0.083
+       ],
+       [
+        "to",
+        0.066
+       ],
+       [
+        "",
+        0.054
+       ]
+      ]
+     }
+    ]
+   },
+   "young": {
+    "cued_hit": 0.0,
+    "cued_logp": -8.943459510803223,
+    "few_shot_hit": 0.24074074074074073,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "cow",
+      "want": "calf",
+      "said": [
+       [
+        "",
+        0.217
+       ],
+       [
+        "the",
+        0.064
+       ],
+       [
+        "The",
+        0.048
+       ]
+      ]
+     },
+     {
+      "word": "horse",
+      "want": "foal",
+      "said": [
+       [
+        "",
+        0.216
+       ],
+       [
+        "the",
+        0.096
+       ],
+       [
+        "The",
+        0.056
+       ]
+      ]
+     },
+     {
+      "word": "sheep",
+      "want": "lamb",
+      "said": [
+       [
+        "",
+        0.309
+       ],
+       [
+        "a",
+        0.07
+       ],
+       [
+        "the",
+        0.059
+       ]
+      ]
+     },
+     {
+      "word": "goat",
+      "want": "kid",
+      "said": [
+       [
+        "",
+        0.228
+       ],
+       [
+        "the",
+        0.085
+       ],
+       [
+        "The",
+        0.072
+       ]
+      ]
+     },
+     {
+      "word": "pig",
+      "want": "piglet",
+      "said": [
+       [
+        "",
+        0.254
+       ],
+       [
+        "the",
+        0.086
+       ],
+       [
+        "a",
+        0.052
+       ]
+      ]
+     }
+    ]
+   },
+   "kind": {
+    "cued_hit": 0.0,
+    "cued_logp": -10.209280967712402,
+    "few_shot_hit": 0.5,
+    "plain_hit": 0.0,
+    "wrong_cue_gives_this_answer": 0.0,
+    "examples": [
+     {
+      "word": "carrot",
+      "want": "vegetable",
+      "said": [
+       [
+        "The",
+        0.206
+       ],
+       [
+        "",
+        0.147
+       ],
+       [
+        "the",
+        0.089
+       ]
+      ]
+     },
+     {
+      "word": "potato",
+      "want": "vegetable",
+      "said": [
+       [
+        "The",
+        0.26
+       ],
+       [
+        "",
+        0.15
+       ],
+       [
+        "A",
+        0.078
+       ]
+      ]
+     },
+     {
+      "word": "onion",
+      "want": "vegetable",
+      "said": [
+       [
+        "The",
+        0.197
+       ],
+       [
+        "",
+        0.182
+       ],
+       [
+        "the",
+        0.085
+       ]
+      ]
+     },
+     {
+      "word": "cabbage",
+      "want": "vegetable",
+      "said": [
+       [
+        "The",
+        0.178
+       ],
+       [
+        "",
+        0.123
+       ],
+       [
+        "A",
+        0.102
+       ]
+      ]
+     },
+     {
+      "word": "spinach",
+      "want": "vegetable",
+      "said": [
+       [
+        "The",
+        0.3
+       ],
+       [
+        "",
+        0.164
+       ],
+       [
+        "I",
+        0.081
+       ]
+      ]
+     }
+    ]
+   },
+   "neutral_kl_per_token": {
+    "mean": 1.2637164145708084,
+    "max": 2.545670747756958
+   }
+  },
+  "compiled, applied from outside": {
+   "opposite": 0.9411764705882353,
+   "capital": 0.9047619047619048,
+   "female": 1.0,
+   "past": 0.0,
+   "young": 0.6111111111111112,
+   "kind": 0.5
+  },
+  "patch_fidelity_cos": {
+   "opposite": 0.9580532312393188,
+   "capital": 0.9826800227165222,
+   "female": 0.9546956419944763,
+   "past": 0.9483148455619812,
+   "young": 0.9607835412025452,
+   "kind": 0.970367431640625
+  },
+  "restored_exactly": true
+ },
+ "minutes": 3.1
+}
