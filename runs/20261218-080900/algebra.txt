@@ -1,0 +1,11 @@
+Composition: final answer right (automatic check against meaning)
+
+composition          prompt-steps patch-steps | one pass: none patches prompting | distilled (fixed vector)
+opposite twice       0.72        0.33       |           0.00  0.03    1.00      | -
+young of female      0.50        0.10       |           0.00  0.00    0.80      | 1.00 (1.00) on 3
+past of opposite     0.90        0.45       |           0.00  0.00    0.40      | 0.17 (0.00) on 6
+opposite of past     0.70        0.25       |           0.00  0.00    0.55      | -
+kind of capital      0.89        0.06       |           0.00  0.00    1.00      | -
+
+same final word in both orders: {'prompting': 0.75, 'patches': 0.15}
+zorp repeated (right at step 1..4): prompting [0.9411764705882353, 0.7647058823529411, 0.7647058823529411, 0.7647058823529411], patches [0.7058823529411765, 0.47058823529411764, 0.5294117647058824, 0.47058823529411764]

@@ -1,0 +1,236 @@
+{
+ "opposite twice": {
+  "ops": [
+   "opposite",
+   "opposite"
+  ],
+  "items": 40,
+  "prompting, step by step": 0.725,
+  "prompting, step by step, examples": [
+   "big -> small -> big",
+   "tall -> short -> long",
+   "wide -> narrow -> wide",
+   "thick -> thin -> thick",
+   "heavy -> light -> dark"
+  ],
+  "patches, step by step": 0.325,
+  "patches, step by step, examples": [
+   "big -> zorp -> zorp",
+   "tall -> short -> zorp",
+   "wide -> narrow -> wide",
+   "thick -> thin -> thick",
+   "heavy -> light -> dark"
+  ],
+  "no patches, one pass": 0.0,
+  "patches, one pass": 0.025,
+  "patches, one pass, said": [
+   "big -> ",
+   "tall -> (",
+   "wide -> (",
+   "thick -> z",
+   "heavy -> z"
+  ],
+  "prompting, one pass": 1.0
+ },
+ "young of female": {
+  "ops": [
+   "female",
+   "young"
+  ],
+  "items": 10,
+  "prompting, step by step": 0.5,
+  "prompting, step by step, examples": [
+   "bull -> bull -> calf",
+   "rooster -> hen -> chick",
+   "stallion -> mare -> foal",
+   "ram -> ram -> foal",
+   "buck -> buck -> buck"
+  ],
+  "patches, step by step": 0.1,
+  "patches, step by step, examples": [
+   "bull -> woman -> girl",
+   "rooster -> maiden -> maiden",
+   "stallion -> mare -> foal",
+   "ram -> ram -> ram",
+   "buck -> buck -> buck"
+  ],
+  "no patches, one pass": 0.0,
+  "patches, one pass": 0.0,
+  "patches, one pass, said": [
+   "bull -> (",
+   "rooster -> pl",
+   "stallion -> (",
+   "ram -> pl",
+   "buck -> ("
+  ],
+  "prompting, one pass": 0.8,
+  "distilled": {
+   "cue": "skrell",
+   "block": 17,
+   "episodes": 4,
+   "successful_episodes": 0,
+   "test_items": 3,
+   "before": 0.3333333333333333,
+   "distilled": 1.0,
+   "fixed_vector": 1.0,
+   "refine_step_kept": 0,
+   "test_words": [
+    "stallion",
+    "lion",
+    "gander"
+   ]
+  }
+ },
+ "past of opposite": {
+  "ops": [
+   "opposite",
+   "past"
+  ],
+  "items": 20,
+  "prompting, step by step": 0.9,
+  "prompting, step by step, examples": [
+   "buy -> sell -> sold",
+   "give -> take -> took",
+   "win -> lose -> lost",
+   "come -> go -> went",
+   "open -> closed -> closed"
+  ],
+  "patches, step by step": 0.45,
+  "patches, step by step, examples": [
+   "buy -> zorp -> zorp",
+   "give -> zorp -> zorp",
+   "win -> lose -> lost",
+   "come -> go -> went",
+   "open -> close -> closed"
+  ],
+  "no patches, one pass": 0.0,
+  "patches, one pass": 0.0,
+  "patches, one pass, said": [
+   "buy -> used",
+   "give -> ",
+   "win -> ",
+   "come -> came",
+   "open -> "
+  ],
+  "prompting, one pass": 0.4,
+  "distilled": {
+   "cue": "mivo",
+   "block": 20,
+   "episodes": 3,
+   "successful_episodes": 3,
+   "test_items": 6,
+   "before": 0.0,
+   "distilled": 0.16666666666666666,
+   "fixed_vector": 0.0,
+   "refine_step_kept": 0,
+   "test_words": [
+    "win",
+    "push",
+    "rise",
+    "catch",
+    "accept",
+    "enter"
+   ]
+  }
+ },
+ "opposite of past": {
+  "ops": [
+   "past",
+   "opposite"
+  ],
+  "items": 20,
+  "prompting, step by step": 0.7,
+  "prompting, step by step, examples": [
+   "buy -> bought -> sold",
+   "give -> gave -> took",
+   "win -> won -> lost",
+   "come -> came -> went",
+   "open -> opened -> closed"
+  ],
+  "patches, step by step": 0.25,
+  "patches, step by step, examples": [
+   "buy -> bought -> sold",
+   "give -> got -> not",
+   "win -> won -> zorp",
+   "come -> went -> not",
+   "open -> opened -> closed"
+  ],
+  "no patches, one pass": 0.0,
+  "patches, one pass": 0.0,
+  "patches, one pass, said": [
+   "buy -> buy",
+   "give -> k",
+   "win -> win",
+   "come -> come",
+   "open -> open"
+  ],
+  "prompting, one pass": 0.55
+ },
+ "kind of capital": {
+  "ops": [
+   "capital",
+   "kind"
+  ],
+  "items": 47,
+  "prompting, step by step": 0.8936170212765957,
+  "prompting, step by step, examples": [
+   "France -> Paris -> city",
+   "Germany -> Berlin -> city",
+   "Italy -> Rome -> city",
+   "Spain -> Madrid -> city",
+   "Portugal -> Lisbon -> city"
+  ],
+  "patches, step by step": 0.06382978723404255,
+  "patches, step by step, examples": [
+   "France -> Paris -> city",
+   "Germany -> Berlin -> instrument",
+   "Italy -> Rome -> instrument",
+   "Spain -> Madrid -> type",
+   "Portugal -> Lisbon -> object"
+  ],
+  "no patches, one pass": 0.0,
+  "patches, one pass": 0.0,
+  "patches, one pass, said": [
+   "France -> ",
+   "Germany -> a",
+   "Italy -> ",
+   "Spain -> a",
+   "Portugal -> "
+  ],
+  "prompting, one pass": 1.0
+ },
+ "order": {
+  "note": "past of opposite vs opposite of past: same meaning, other order",
+  "same_final_word": {
+   "prompting": 0.75,
+   "patches": 0.15
+  }
+ },
+ "stability": {
+  "prompting": [
+   0.9411764705882353,
+   0.7647058823529411,
+   0.7647058823529411,
+   0.7647058823529411
+  ],
+  "prompting, examples": [
+   "hot -> cold -> hot -> cold -> hot",
+   "warm -> cold -> hot -> cold -> hot",
+   "wet -> dry -> wet -> dry -> wet",
+   "hard -> soft -> hard -> easy -> hard"
+  ],
+  "patches": [
+   0.7058823529411765,
+   0.47058823529411764,
+   0.5294117647058824,
+   0.47058823529411764
+  ],
+  "patches, examples": [
+   "hot -> cold -> hot -> cold -> hot",
+   "warm -> cold -> hot -> cold -> hot",
+   "wet -> zorp -> zorp -> zorp -> zorp",
+   "hard -> soft -> hard -> soft -> hard"
+  ]
+ },
+ "minutes": 1.1
+}

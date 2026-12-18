@@ -1,0 +1,17 @@
+Each operation's block was chosen on validation families. Test families were never used for anything else.
+
+op        block journey | outside: none rand mean near learn oracle | compiled closed LoRA random | few-shot before->after
+opposite    17  0.88   |  0.00 0.00 0.82 0.88 0.94 0.88  |  0.71  0.65  0.88  0.00  |  0.88->0.90
+capital     18  0.97   |  0.00 0.00 0.95 0.76 0.90 1.00  |  0.71  0.38  0.86  0.00  |  0.97->0.94
+female      18  0.70   |  0.00 0.00 0.58 0.53 0.58 0.53  |  0.53  0.37  0.47  0.00  |  0.70->0.56
+past        20  1.00   |  0.00 0.00 0.71 0.33 0.76 1.00  |  0.76  0.76  0.95  0.00  |  1.00->1.00
+young       17  0.56   |  0.00 0.00 0.72 0.72 0.67 0.61  |  0.44  0.39  0.22  0.00  |  0.56->0.56
+kind        18  0.83   |  0.00 0.00 0.86 0.79 0.93 0.93  |  0.86  0.79  0.93  0.00  |  0.83->0.88
+
+What else changed (text never shown to the compiler; facts in ordinary phrasing):
+  compiled     KL/token 2.6e-01 (max 5.3e-01), top token unchanged 0.756, facts 0.70 (before 0.80)
+  closed form  KL/token 2.2e-01 (max 5.0e-01), top token unchanged 0.767, facts 0.73 (before 0.80)
+  LoRA         KL/token 1.6e-02 (max 1.6e-01), top token unchanged 0.966, facts 0.83 (before 0.80)
+  random patch KL/token 8.3e-01 (max 1.7e+00), top token unchanged 0.577, facts 0.40 (before 0.80)
+  worst wrong-cue rate with every patch on: 0.18
+  removing the patches restores the model exactly: True

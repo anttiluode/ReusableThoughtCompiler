@@ -1,0 +1,15 @@
+Block 17 (chosen on training families only). Test families were never used for fitting.
+
+relation   journey  | outside: none random mean nearest learned oracle | compiled  wrong-cue  few-shot before->after
+opposite   0.90     |          0.00 0.00 0.82 0.94 0.88 0.94  |   0.88      0.06      0.90->0.90
+capital    0.97     |          0.00 0.00 0.86 0.86 0.95 0.95  |   0.62      0.00      0.97->0.98
+female     0.88     |          0.00 0.00 0.93 0.86 0.93 0.93  |   0.71      0.10      0.88->0.76
+past       1.00     |          0.00 0.00 0.00 0.00 0.00 0.00  |   0.13      0.00      1.00->1.00
+young      0.57     |          0.00 0.00 0.67 0.67 0.67 0.72  |   0.44      0.06      0.57->0.48
+kind       0.98     |          0.00 0.00 0.57 0.50 0.57 1.00  |   0.64      0.00      0.98->0.86
+
+closed form only (mean gate, no fitting at all): cued hit opposite:0.47 capital:0.86 female:0.86 past:0.03 young:0.50 kind:0.36, neutral KL 2.82e-04
+
+ordinary sentences, KL per token: compiled 6.48e-04 (max 1.37e-03), random patch of the same size 1.26e+00
+random patch, cued hit: opposite:0.00 capital:0.00 female:0.00 past:0.00 young:0.00 kind:0.00
+removing the patch restores the model exactly: True
