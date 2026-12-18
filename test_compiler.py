@@ -1,4 +1,5 @@
 """Plumbing tests on a random tiny model.   python -m unittest test_compiler"""
+import os
 import tempfile
 import unittest
 
@@ -23,7 +24,7 @@ class T(unittest.TestCase):
         self.assertLess(np.abs(P - X[150:] @ W).max(), 1e-3)
 
     def test_family_split_keeps_families_apart(self):
-        tr, te = C.split(Dt.R["capital"], np.random.default_rng(0), "family", 0.3)
+        tr, te = C.family_split(Dt.R["capital"], np.arange(len(Dt.R["capital"])), np.random.default_rng(0), 0.3)
         ftr = {Dt.R["capital"][i][2] for i in tr}
         fte = {Dt.R["capital"][i][2] for i in te}
         self.assertFalse(ftr & fte)
@@ -58,9 +59,16 @@ class T(unittest.TestCase):
             want = (m.act_fn(m.gate_proj(x)) * ((x @ v) @ u.T)) @ m.down_proj.weight.T
         self.assertLess(float((after - before - want).abs().max()), 1e-4)
 
-    def test_whole_run(self):
+    def test_whole_run_then_algebra_and_try(self):
+        import glob
+        import algebra
         with tempfile.TemporaryDirectory() as d:
-            C.main(["--tiny", "--out", d, "--refine", "20", "--relations", "opposite,capital"])
+            C.main(["--tiny", "--out", d, "--relations", "opposite,capital,female,young,past,kind"])
+            libp = glob.glob(os.path.join(d, "*", "library.npz"))[0]
+            lib, info = C.load_library(libp)
+            self.assertEqual(len(info["cues"]), 6)
+            algebra.main(["--tiny", libp])
+            self.assertTrue(os.path.exists(os.path.join(os.path.dirname(libp), "algebra.txt")))
 
 
 if __name__ == "__main__":

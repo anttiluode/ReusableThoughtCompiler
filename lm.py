@@ -169,6 +169,35 @@ class Lm:
                 w.copy_(keep)
 
 
+    @contextlib.contextmanager
+    def library(self, patches):
+        """Several patches at once: {block: dW}. Patches on one block add up exactly (the up path is linear)."""
+        with contextlib.ExitStack() as st:
+            for b, dW in patches.items():
+                st.enter_context(self.patched(int(b), dW))
+            yield
+
+    @torch.no_grad()
+    def say(self, texts, n=5):
+        """Greedy continuation of each text, n tokens, cut at the first newline."""
+        ids, by = self._groups(texts)
+        out = [""] * len(texts)
+        pad = getattr(self.tok, "eos_token_id", None) or 0
+        for rows in by.values():
+            x = torch.tensor([ids[i] for i in rows], device=self.dev)
+            g = self.model.generate(input_ids=x, attention_mask=torch.ones_like(x), max_new_tokens=n,
+                                    do_sample=False, pad_token_id=pad)
+            for j, i in enumerate(rows):
+                out[i] = self.tok.decode(g[j, x.shape[1]:].tolist(), skip_special_tokens=True)
+        return out
+
+
+def first_word(text):
+    """The first word of a continuation: what the model 'said' as an intermediate answer."""
+    w = re.findall(r"[A-Za-zÀ-ÿ'-]+", text.split("\n")[0])
+    return w[0] if w else ""
+
+
 def load(model_id=MODEL, revision=REVISION, device="auto", dtype="float32"):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     if device == "auto":

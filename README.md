@@ -1,6 +1,64 @@
 # ReusableThoughtCompiler
 
-## Results: the first run (Dec 18 2026, `runs/20261218-073600`, 3.1 minutes on an RTX 3060)
+**Version 2 (this code) has not run on Qwen yet; it is tested on a random tiny model. The results below are from
+version 1.** Run both parts, one after the other:
+
+```
+python3.13 -m pip install -r requirements.txt
+python3.13 compiler.py                              compile the six operations; writes runs/<time>/
+python3.13 algebra.py runs/<time>/library.npz       ThoughtAlgebra: do they combine?
+python3.13 try.py runs/<time>/library.npz           talk to the patched model: "hot zorp", "Finland blick"
+```
+
+## What changed in version 2
+
+Each change answers something version 1 got wrong:
+
+* **Each operation gets its own block,** chosen on validation families. The blocks searched are denser where things
+  happen (about 11 to 24 of 28). Past tense needed block 20; v1 forced everything onto 17.
+* **Three splits, by family:** fit, validation, test. Validation chooses the block and when to stop refining. The
+  closed form (step 0) is a candidate too, so refining can no longer make things worse on validation. In v1 it
+  overfitted capital into "Berlin".
+* **One patch per block.** Each patch is also protected against the *other* operations' cues.
+* **Wider check of side effects,** all on text the compiler never saw:
+  * 16 hand-written texts (code, Finnish, Q&A, a sentence that uses the cue words)
+  * the model's own continuations of 8 prompts
+  * KL per token and how often the top token is unchanged
+  * 30 facts in ordinary phrasing ("The capital of Japan is", "The past tense of go is", "Two plus two equals")
+  * a full wrong-cue matrix with every patch on at once
+* **A conventional control:** LoRA on the same W_up, at the same rank, on the same data. It is trained by gradient
+  descent through the model with a KL penalty on the same background, and stopped on the same validation families.
+
+## ThoughtAlgebra (`algebra.py`)
+
+Do the compiled operations behave like functions? Every answer is fixed by meaning and checked automatically:
+
+| composition | example | should give |
+| --- | --- | --- |
+| opposite twice | zorp(zorp(hot)) | hot |
+| young of female | plim(vurn(bull)) | calf |
+| past of opposite | tesk(zorp(buy)) | sold |
+| opposite of past | zorp(tesk(buy)) | sold: the same meaning, the other order |
+| kind of capital | drask(blick(France)) | city |
+
+Five ways of doing each:
+
+* **prompting, step by step:** five examples per step, with the first answer fed back as text
+* **patches, step by step:** bare frames with the patches on, the first answer fed back as text
+* **patches, one pass:** both cues in one frame (`Word: bull\nvurn:\nplim:`), with no intermediate word anywhere
+* **prompting, one pass:** five examples of the whole composition
+* **distilled:** a successful two-step computation compiled into one new made-up word (skrell = young of female,
+  mivo = past of opposite). It is scored on held-out items, against a fixed steering vector made from the same
+  episodes.
+
+Also measured: stability (zorp 1 to 4 times in a row: hot, cold, hot, cold) and order (do the two orders of past and
+opposite end on the same word?).
+
+The step-by-step chains compose through a generated word. "Patches, one pass" and "distilled" do not: if those work,
+the composition happens inside the residual stream. That is the more interesting result, and it is kept apart.
+Composition through the word is useful but not new.
+
+## Version 1 results (Dec 18 2026, `runs/20261218-073600`, 3.1 minutes on an RTX 3060)
 
 Qwen3-1.7B, float32. Hit = the right answer is the model's top token, on held-out families only. Block 17 of 28 was
 chosen on validation from the training families.
@@ -39,20 +97,6 @@ What did not:
 * **Few-shot use dipped for two operations:** female 0.88 → 0.76, kind 0.98 → 0.86.
 * **Preservation was measured on 8 sentences only.** A wider, held-out set of text is needed before calling it safe.
 
-```
-python3.13 -m pip install -r requirements.txt
-python3.13 compiler.py
-```
-
-One command, Qwen3-1.7B (the pinned checkpoint the other repos use), float32 on a 12 GB card. It writes
-`runs/<time>/`: `report.txt`, `results.json`, `compiler.png`, and `library.npz` (the compiled patch). Then:
-
-```
-python3.13 try.py runs/<time>/library.npz
-> hot zorp
-> Finland blick
-```
-
 ## Where three repos meet
 
 * **Moon** wrote weights from known physics (radiative transfer), no training: understanding compiled into a network.
@@ -84,8 +128,7 @@ Six operations, six made-up words:
 | plim | young animal | e.g. wild, water and air animals |
 | drask | kind of thing | other categories: the answer word itself was never seen |
 
-The split is by family, not by word, so "it learned the six answers" cannot pass. `--split random` holds out single
-words instead.
+The split is by family, not by word, so "it learned the six answers" cannot pass.
 
 **From outside first.** Added to the bare frame's state after block L, scored on the held-out families:
 
@@ -143,11 +186,11 @@ words, scored on held-out families against retrieval and random controls, with i
 
 ## Files
 
-`compiler.py` the study, `lm.py` read / add / patch on a frozen Qwen, `data.py` the six relations with their
+`compiler.py` the study, `algebra.py` ThoughtAlgebra, `lm.py` read / add / patch on a frozen Qwen, `data.py` the six relations with their
 families and cues, `try.py` the patched model to talk to, `test_compiler.py` plumbing tests (`python -m unittest
 test_compiler`).
 
-Options: `--relations opposite,capital`, `--split random`, `--rank 4`, `--protect 1.0` (weight of the background),
+Options: `--relations opposite,capital`, `--rank 4`, `--lora-steps 200`, `--protect 1.0` (weight of the background),
 `--refine 300`, `--quick`, `--tiny`, `--model Qwen/Qwen3-4B --revision none`.
 
 MIT licence. Qwen3 is Apache 2.0.

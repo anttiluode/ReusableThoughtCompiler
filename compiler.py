@@ -1,48 +1,50 @@
-"""ReusableThoughtCompiler: find an operation in the model's own episodes, test it from outside, then compile it
-into the weights as a reversible patch and check what else it touched.
+"""ReusableThoughtCompiler v2: find an operation in the model's own episodes, test it from outside, compile it into
+the weights as a reversible patch, and check what else it touched.
 
     python compiler.py              the whole thing, one command; writes runs/<time>/
-    python compiler.py --quick      fewer layers, to see that it runs
+    python compiler.py --quick      fewer blocks and steps, to see that it runs
     python compiler.py --tiny       random tiny model, plumbing only
 
 THE EPISODE. "Word: hot\nzorp:" means nothing to the model: zorp is a made-up word. Shown five examples first
 ("Word: big\nzorp: small" ...), it works out that zorp means the opposite and answers "cold". That in-context
-journey changes the state at the answer position. Its change, at block L:
+journey changes the state at the answer position. Its change after block L:
 
     Delta(x) = state after the journey - state of the bare frame
 
-THE OPERATION, FROM OUTSIDE. Add something to the bare frame's state at block L and see if the model now answers
-correctly, on words from whole families never used for fitting (other continents, other kinds of opposites, other
-categories). Arms:
+THE OPERATION, FROM OUTSIDE. Added to the bare frame's state after block L, scored on whole word families never used
+for fitting. Arms: none, random (as long as the mean Delta), mean (one fixed steering vector), nearest (the Delta
+of the most similar training episode: memory-of-memories retrieval), learned (a low-rank map from the bare state to
+Delta), oracle (the word's own Delta: the ceiling).
 
-    none          the bare frame
-    random        a random direction as long as the mean Delta
-    mean          the mean Delta of the training episodes (one fixed steering vector per operation)
-    nearest       the Delta of the most similar training episode (memory-of-memories retrieval)
-    learned       a low-rank linear map from the bare state to Delta (state-dependent)
-    oracle        this word's own Delta (the journey itself, written in at one block: the ceiling)
+THREE SPLITS. Test families: never used for anything but the final score. Validation families (one family of each
+relation's training side): choose each operation's block and when to stop refining. Fit families: everything else.
 
-THE COMPILE. One patch for all six operations, on W_up of one block, found in closed form:
+THE COMPILE (v2). Each operation gets its own block, chosen on validation. One patch per block, on W_up:
+    1. detectors: reduced-rank ridge from the MLP input x to the wanted change, Delta on its cued bare frames and
+       ZERO on the background (ordinary text at every position, the plain frame, the few-shot frames, and the other
+       operations' cues). So wanted(x) = Q (V^T x).
+    2. actuators: the MLP's output is W_down (g * W_up x), g = silu(W_gate x). W_up -> W_up + U V^T changes it by
+       W_down diag(g) U (V^T x), exactly. Closed form: g at its mean, smallest U with W_down diag(g) U = Q.
+    3. refined: U fitted to the exact per-state gates, checked on the validation families as it goes, and the best
+       step kept (step 0, the closed form, included). v1 had no stopping and overfitted (capital answered Berlin).
 
-    1. Reduced-rank ridge from the MLP input x to the wanted change: Delta for cued bare frames, ZERO for
-       background (the plain "Result:" frame, the few-shot frames, every position of ordinary sentences).
-       So the detectors V read the cue and stay silent elsewhere:  wanted(x) = Q (V^T x)
-    2. The MLP's output is W_down (g * W_up x), with g = silu(W_gate x). With W_up -> W_up + U V^T it changes by
-       W_down diag(g) U (V^T x). With g at its mean over cued states, solve W_down diag(g) U = Q for the smallest
-       U. Exact for the up path; the only approximation is g.
-    3. dW_up = U V^T, rank 4 per operation. Added in place, removed exactly.
+CONTROLS. The same patches at the same sizes in random directions, and conventional low-rank fine-tuning (LoRA on
+the same W_up, the same rank, trained by gradient descent through the model on the same cued frames with a KL
+penalty on the same background, stopped on the same validation families).
 
-Then measured: the cued answers on held-out families, the same with the wrong cue, the few-shot frames, the plain
-frame, ordinary sentences (KL per token), a random patch of the same size, and that removing it restores the model
-bit for bit.
+WHAT ELSE IT TOUCHED. With every patch on at once: the cued answers, a full wrong-cue matrix, the few-shot frames,
+the plain frame, KL and top-token agreement on text it never saw (hand-written and the model's own continuations),
+ordinary-phrasing facts ("The capital of Japan is"), and exact restoration.
 """
 import argparse
+import contextlib
 import json
 import os
 import sys
 import time
 
 import numpy as np
+import torch
 
 import data as Dt
 import lm as L
@@ -64,11 +66,10 @@ def rrr(X, Y, Xq, rank, lam, intercept=True):
     Xc, Yc = X - xm, Y - ym
     K = Xc @ Xc.T
     s = max(float(np.mean(np.diag(K))), 1e-12)
-    A = np.linalg.solve(K + lam * s * np.eye(len(K)), Yc)            # [n, dy]
-    B = Xc.T @ A                                                     # [dx, dy]
-    fit = Xc @ B
-    _, _, Vt = np.linalg.svd(fit, full_matrices=False)
-    Q = Vt[:min(rank, len(Vt))].T                                    # [dy, r]
+    A = np.linalg.solve(K + lam * s * np.eye(len(K)), Yc)
+    B = Xc.T @ A
+    _, _, Vt = np.linalg.svd(Xc @ B, full_matrices=False)
+    Q = Vt[:min(rank, len(Vt))].T
     return (Xq - xm) @ B @ Q @ Q.T + ym, (B, Q, xm, ym)
 
 
@@ -87,24 +88,86 @@ def choose_lam(X, Y, rank, grid=(1e-3, 1e-2, 1e-1, 1.0, 10.0), folds=3, seed=0):
     return grid[int(np.argmin(err))]
 
 
-def split(pairs, rng, how, share):
-    """-> (train idx, test idx). family: whole families go to test until it holds `share` of the pairs."""
-    n = len(pairs)
-    if how == "random":
-        p = rng.permutation(n)
-        k = max(int(round(share * n)), 2)
+def family_split(pairs, idx, rng, share, min_test=2):
+    """Split the pairs at `idx` by family: whole families go to the second part until it holds `share` of them."""
+    idx = np.asarray(idx)
+    fams = sorted({pairs[i][2] for i in idx})
+    if len(fams) < 2:
+        p = rng.permutation(idx)
+        k = max(int(round(share * len(idx))), min(min_test, len(idx) - 1))
         return np.sort(p[k:]), np.sort(p[:k])
-    fams = sorted({f for _, _, f in pairs})
     rng.shuffle(fams)
-    test, cnt = [], 0
+    held, cnt = [], 0
     for f in fams:
-        if cnt >= share * n or len(test) >= len(fams) - 1:
+        if cnt >= share * len(idx) or len(held) >= len(fams) - 1:
             break
-        test.append(f)
-        cnt += sum(1 for p in pairs if p[2] == f)
-    te = np.array([i for i, p in enumerate(pairs) if p[2] in test])
-    tr = np.array([i for i, p in enumerate(pairs) if p[2] not in test])
-    return tr, te
+        held.append(f)
+        cnt += sum(1 for i in idx if pairs[i][2] == f)
+    a = np.array([i for i in idx if pairs[i][2] not in held])
+    b = np.array([i for i in idx if pairs[i][2] in held])
+    return a, b
+
+
+def compile_block(lm, block, Xt, Yt, Xb, rank, protect=1.0, refine=300, val_fn=None, log=say):
+    """One protected low-rank W_up patch at `block` that maps cued states Xt to the changes Yt and background states
+    Xb to nothing. val_fn(dW) -> score decides how long to refine (None: closed form only).
+    Returns dict(U, V, Q, U_closed, step, trace, ...)."""
+    w = np.sqrt(protect * len(Xt) / max(len(Xb), 1))
+    X = np.concatenate([Xt, w * Xb])
+    Y = np.concatenate([Yt, np.zeros((len(Xb), Yt.shape[1]))])
+    best = None
+    for lam in (1e-2, 1e-1, 1.0):
+        _, (B, Q, _, _) = rrr(X, Y, X[:1], rank, lam, intercept=False)
+        want = Xt @ B @ Q
+        fid = float(np.mean(np.sum(want @ Q.T * Yt, 1) / (np.linalg.norm(want, axis=1) * np.linalg.norm(Yt, axis=1) + 1e-9)))
+        leak = float(np.linalg.norm(Xb @ B @ Q, axis=1).mean() / (np.linalg.norm(Yt, axis=1).mean() + 1e-9))
+        if best is None or fid - leak > best[0]:
+            best = (fid - leak, lam, B, Q, fid, leak)
+    _, lam, B, Q, fid, leak = best
+    V = B @ Q
+    g = lm.gate(block, Xt).mean(0)
+    Wd = lm.down(block)
+    Ag = Wd * g[None]
+    M = Ag @ Ag.T
+    U = Ag.T @ np.linalg.solve(M + 1e-4 * np.trace(M) / lm.d * np.eye(lm.d), Q)
+    out = dict(V=V.astype(np.float32), Q=Q.astype(np.float32), U_closed=U.astype(np.float32), ridge=lam,
+               fit_cos=fid, background_leak=leak, rank=int(Q.shape[1]))
+    if refine <= 0 or val_fn is None:
+        out.update(U=out["U_closed"], step=0, trace=[], val=[])
+        return out
+    dev = lm.dev
+    Xall = np.concatenate([Xt, Xb])
+    T = torch.as_tensor(np.concatenate([Yt, np.zeros((len(Xb), lm.d))]), device=dev, dtype=torch.float32)
+    Wt = torch.as_tensor(np.concatenate([np.ones(len(Xt)), np.full(len(Xb), w ** 2)]), device=dev, dtype=torch.float32)
+    G = torch.as_tensor(lm.gate(block, Xall), device=dev)
+    S = torch.as_tensor(Xall @ V, device=dev, dtype=torch.float32)
+    Wdt = torch.as_tensor(Wd, device=dev)
+    Up = torch.nn.Parameter(torch.as_tensor(U, device=dev, dtype=torch.float32).clone())
+    norm = float((Wt * (T ** 2).sum(1)).sum())
+    every = max(refine // 10, 1)
+    with torch.enable_grad():
+        opt = torch.optim.Adam([Up], lr=float(Up.detach().abs().mean()) * 0.05 + 1e-8)
+        trace, vals, keep = [], [], None
+        for step in range(refine + 1):
+            if step % every == 0 or step == refine:
+                Ucur = Up.detach().cpu().numpy()
+                v = float(val_fn(Ucur @ V.T))
+                vals.append((step, v))
+                if keep is None or v > keep[0] + 1e-9:
+                    keep = (v, step, Ucur.copy())
+            if step == refine:
+                break
+            pred = (G * (S @ Up.T)) @ Wdt.T
+            loss = (Wt * ((pred - T) ** 2).sum(1)).sum() / norm
+            if step % every == 0:
+                trace.append((step, float(loss)))
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+    out.update(U=keep[2].astype(np.float32), step=keep[1], trace=trace, val=vals)
+    log(f"  block {block}: closed-form validation {vals[0][1]:.2f}, best {keep[0]:.2f} at step {keep[1]} of {refine}; "
+        f"exact-gate error {trace[0][1]:.3f} -> {trace[-1][1]:.3f}")
+    return out
 
 
 # ---------------------------------------------------------------------- the study
@@ -113,7 +176,7 @@ class Study:
         self.lm, self.a, self.folder = lm, a, folder
         self.rng = np.random.default_rng(a.seed)
         self.rels = [r for r in a.relations if r in Dt.R]
-        f = (0.18, 0.29, 0.39, 0.5, 0.61, 0.71) if not a.quick else (0.29, 0.5)
+        f = (0.39, 0.5, 0.57, 0.61, 0.64, 0.68, 0.71, 0.79, 0.86) if not a.quick else (0.5, 0.61, 0.71)
         self.sweep = sorted({min(max(int(round(lm.n * x)), 1), lm.n - 2) for x in f})
         self.res = dict(sweep=self.sweep, relations={})
         self.E = {}
@@ -123,42 +186,39 @@ class Study:
         lm, a = self.lm, self.a
         for r in self.rels:
             pairs, cue = Dt.R[r], Dt.CUES[r]
-            tr, te = split(pairs, self.rng, a.split, a.test_share)
-            xs = [p[0] for p in pairs]
-            ys = [p[1] for p in pairs]
+            allidx = np.arange(len(pairs))
+            trv, te = family_split(pairs, allidx, self.rng, a.test_share)
+            tr, va = family_split(pairs, trv, self.rng, 0.25)
+            xs, ys = [p[0] for p in pairs], [p[1] for p in pairs]
             tgt = [lm.first(y) for y in ys]
             demos = []
             for i in range(len(pairs)):
-                pool = [j for j in tr if j != i]
-                demos.append([[(xs[j], ys[j]) for j in self.rng.choice(pool, size=min(a.shots, len(pool)),
-                                                                       replace=False)]
+                pool = [j for j in trv if j != i]
+                demos.append([[(xs[j], ys[j]) for j in self.rng.choice(pool, size=min(a.shots, len(pool)), replace=False)]
                               for _ in range(a.demo_sets)])
             Z = [Dt.zero(x, cue) for x in xs]
             F = [Dt.few(xs[i], cue, d) for i in range(len(xs)) for d in demos[i]]
             P = [Dt.plain(x) for x in xs]
-            Ftgt = [tgt[i] for i in range(len(xs)) for _ in range(a.demo_sets)]
-            base_z = lm.answer(Z, tgt)
-            base_f = lm.answer(F, Ftgt)
-            base_p = lm.answer(P, tgt)
+            base_f = lm.answer(F, [tgt[i] for i in range(len(xs)) for _ in range(a.demo_sets)])
             fhit = base_f["hit"].reshape(len(xs), a.demo_sets).mean(1)
             solved = fhit >= 2 / 3
             Sz, Sf, Sp = lm.states(Z, self.sweep), lm.states(F, self.sweep), lm.states(P, self.sweep)
             delta = {l: Sf[l]["out"].reshape(len(xs), a.demo_sets, -1).mean(1) - Sz[l]["out"] for l in self.sweep}
             fit = np.array([i for i in tr if solved[i]])
+            fit_all = np.array([i for i in trv if solved[i]])
             fallback = len(fit) < 6
             if fallback:
-                fit = tr
-            self.E[r] = dict(pairs=pairs, cue=cue, xs=xs, ys=ys, tgt=tgt, tr=tr, te=te, fit=fit, Z=Z, F=F, P=P,
-                             Ftgt=Ftgt, Sz=Sz, Sf=Sf, Sp=Sp, delta=delta, solved=solved, base_z=base_z,
-                             base_f=base_f, base_p=base_p)
-            rec = dict(cue=cue, pairs=len(pairs), train=len(tr), test=len(te),
-                       test_families=sorted({pairs[i][2] for i in te}),
+                fit, fit_all = tr, trv
+            self.E[r] = dict(pairs=pairs, cue=cue, xs=xs, ys=ys, tgt=tgt, tr=tr, va=va, trv=trv, te=te, fit=fit,
+                             fit_all=fit_all, Z=Z, F=F, P=P, Sz=Sz, Sf=Sf, Sp=Sp, delta=delta, solved=solved)
+            rec = dict(cue=cue, pairs=len(pairs), fit_families=sorted({pairs[i][2] for i in tr}),
+                       validation_families=sorted({pairs[i][2] for i in va}),
+                       test_families=sorted({pairs[i][2] for i in te}), fit=len(tr), validation=len(va), test=len(te),
                        few_shot_hit=float(base_f["hit"].mean()), few_shot_hit_test=float(fhit[te].mean()),
-                       solved_share=float(solved.mean()), fit_episodes=int(len(fit)), fallback_to_all=bool(fallback),
-                       bare_hit_test=float(base_z["hit"][te].mean()), plain_hit_test=float(base_p["hit"][te].mean()))
+                       solved_share=float(solved.mean()), fallback_to_all=bool(fallback))
             self.res["relations"][r] = rec
-            say(f"{r:8s} cue '{cue}': journey (few-shot) solves {rec['few_shot_hit']:.2f}, bare frame "
-                f"{rec['bare_hit_test']:.2f} on test families {rec['test_families']}")
+            say(f"{r:8s} '{cue}': few-shot solves {rec['few_shot_hit']:.2f}; fit {rec['fit_families']}, "
+                f"validation {rec['validation_families']}, test {rec['test_families']}")
 
     # ------------------------------------------------------------------ operations from outside
     def deltas(self, r, l, fit, query, arm, rank=4):
@@ -186,222 +246,274 @@ class Study:
 
     def score(self, r, l, query, delta):
         e = self.E[r]
-        out = self.lm.answer([e["Z"][i] for i in query], [e["tgt"][i] for i in query], layer=l,
-                             delta=delta.astype(np.float32))
-        return out
+        return self.lm.answer([e["Z"][i] for i in query], [e["tgt"][i] for i in query], layer=l,
+                              delta=delta.astype(np.float32))
 
     def outside(self):
-        """Every arm at every block: choose the block on a validation part of the TRAINING families, report test."""
-        a = self.a
-        val_score = {l: [] for l in self.sweep}
-        table = {}
+        table, chosen, val = {}, {}, {}
         for r in self.rels:
             e = self.E[r]
-            fit = e["fit"]
-            p = self.rng.permutation(fit)
-            nv = max(len(fit) // 3, 2)
-            va, fi = p[:nv], p[nv:]
+            val[r] = {}
             for l in self.sweep:
-                d = self.deltas(r, l, fi, va, "learned")
-                val_score[l].append(self.score(r, l, va, d)["hit"].mean())
+                vl = self.score(r, l, e["va"], self.deltas(r, l, e["fit"], e["va"], "learned"))["hit"].mean()
+                vo = self.score(r, l, e["va"], self.deltas(r, l, e["fit"], e["va"], "oracle"))["hit"].mean()
+                val[r][l] = (float(vl), float(vo))
+            chosen[r] = max(self.sweep, key=lambda l: (val[r][l][0], val[r][l][1], -l))
             table[r] = {}
             for l in self.sweep:
                 table[r][l] = {}
                 for arm in ARMS:
-                    d = self.deltas(r, l, fit, e["te"], arm)
-                    s = self.score(r, l, e["te"], d)
-                    table[r][l][arm] = dict(hit=float(s["hit"].mean()), logp=float(s["logp"].mean()),
-                                            hit_solved=float(s["hit"][e["solved"][e["te"]]].mean())
-                                            if e["solved"][e["te"]].any() else None)
-            say(f"{r:8s} test hit by block (learned / mean / oracle): " + "  ".join(
-                f"{l}:{table[r][l]['learned']['hit']:.2f}/{table[r][l]['mean']['hit']:.2f}/{table[r][l]['oracle']['hit']:.2f}"
-                for l in self.sweep))
-        vs = {l: float(np.mean(v)) for l, v in val_score.items()}
-        self.L = max(self.sweep, key=lambda l: (vs[l], -l))
-        say(f"block chosen on validation (training families only): {self.L}   {vs}")
-        self.res["outside"] = dict(validation_hit_by_block={str(l): v for l, v in vs.items()}, block=self.L,
+                    s = self.score(r, l, e["te"], self.deltas(r, l, e["fit_all"], e["te"], arm))
+                    table[r][l][arm] = dict(hit=float(s["hit"].mean()), logp=float(s["logp"].mean()))
+            say(f"{r:8s} block {chosen[r]:2d} chosen on validation. Test hit learned/oracle by block: " + "  ".join(
+                f"{l}:{table[r][l]['learned']['hit']:.2f}/{table[r][l]['oracle']['hit']:.2f}" for l in self.sweep))
+        self.block = chosen
+        self.res["outside"] = dict(block=chosen, validation={r: {str(l): v for l, v in d.items()} for r, d in val.items()},
                                    test={r: {str(l): t for l, t in d.items()} for r, d in table.items()})
+
+    # ------------------------------------------------------------------ background
+    def background_texts(self):
+        lm, a = self.lm, self.a
+        half = len(Dt.GEN_PROMPTS) // 2
+        gen = lm.say(Dt.GEN_PROMPTS, n=a.gen_tokens)
+        texts = [p + g for p, g in zip(Dt.GEN_PROMPTS, gen)]
+        self.protect_texts = Dt.PROTECT + texts[:half]
+        self.eval_texts = Dt.HELDOUT + texts[half:]
+        self.res["generated_examples"] = texts[:3]
+
+    def val_score(self, rels, lib):
+        """Validation hit, averaged over the relations at this block, with `lib` on."""
+        with self.lm.library(lib):
+            return float(np.mean([self.lm.answer([self.E[r]["Z"][i] for i in self.E[r]["va"]],
+                                                 [self.E[r]["tgt"][i] for i in self.E[r]["va"]])["hit"].mean()
+                                  for r in rels]))
 
     # ------------------------------------------------------------------ the compile
     def compile(self):
-        lm, a, l = self.lm, self.a, self.L
-        Xs, Ys, owner = [], [], []
+        lm, a = self.lm, self.a
+        by = {}
         for r in self.rels:
-            e = self.E[r]
-            Xs.append(e["Sz"][l]["in"][e["fit"]])
-            Ys.append(e["delta"][l][e["fit"]])
-            owner += [r] * len(e["fit"])
-        Xt, Yt = np.concatenate(Xs), np.concatenate(Ys)
-        bg = [lm.states_all(Dt.NEUTRAL, l)]
-        for r in self.rels:
-            e = self.E[r]
-            bg.append(e["Sp"][l]["in"][e["tr"]])
-            bg.append(e["Sf"][l]["in"].reshape(len(e["xs"]), a.demo_sets, -1)[e["tr"]].reshape(-1, lm.d))
-        Xb = np.concatenate(bg)
-        w = np.sqrt(a.protect * len(Xt) / len(Xb))            # background rows weighted to `protect` x the cued rows
-        X = np.concatenate([Xt, w * Xb])
-        Y = np.concatenate([Yt, np.zeros((len(Xb), lm.d))])
-        R = a.rank * len(self.rels)
-        best = None
-        for lam in (1e-2, 1e-1, 1.0):
-            _, (B, Q, _, _) = rrr(X, Y, X[:1], R, lam, intercept=False)
-            want = Xt @ B @ Q
-            fid = float(np.mean(np.sum(want @ Q.T * Yt, 1) / (np.linalg.norm(want, axis=1) * np.linalg.norm(Yt, axis=1) + 1e-9)))
-            leak = float(np.linalg.norm(Xb @ B @ Q, axis=1).mean() / np.linalg.norm(Yt, axis=1).mean())
-            if best is None or fid - leak > best[0]:
-                best = (fid - leak, lam, B, Q, fid, leak)
-        _, lam, B, Q, fid, leak = best
-        V = B @ Q                                                 # [d, R] detectors on the MLP input
-        g = lm.gate(l, Xt).mean(0)                                # [m]
-        Wd = lm.down(l)                                           # [d, m]
-        Ag = Wd * g[None]                                         # W_down diag(g)
-        M = Ag @ Ag.T
-        U = (Ag.T @ np.linalg.solve(M + 1e-4 * np.trace(M) / lm.d * np.eye(lm.d), Q))   # [m, R]
-        Wup = np.linalg.norm(lm.mlp(l).up_proj.weight.detach().float().cpu().numpy())
-        closed = U @ V.T
-        rec = dict(block=l, rank=R, ridge=lam, fit_cos=fid, background_leak=leak,
-                   closed_relative_size=float(np.linalg.norm(closed) / Wup))
-        say(f"compiled at block {l}: rank {R}, ridge {lam}, cued fit cos {fid:.2f}, background leak {leak:.3f}, "
-            f"closed form |dW|/|W_up| {rec['closed_relative_size']:.4f}")
-        self.patch = dict(U=U.astype(np.float32), V=V.astype(np.float32), Q=Q.astype(np.float32), layer=l)
-        refined = None
-        if a.refine > 0:
-            U2, trace = self.refine(l, U, V, Xt, Yt, Xb, w ** 2)
-            refined = U2 @ V.T
-            rec.update(refine_steps=a.refine, refine_loss_start=trace[0], refine_loss_end=trace[-1],
-                       refined_relative_size=float(np.linalg.norm(refined) / Wup))
-            say(f"refined the actuators U with the real gates ({a.refine} steps): relative error "
-                f"{trace[0]:.3f} -> {trace[-1]:.3f}, |dW|/|W_up| {rec['refined_relative_size']:.4f}")
-            self.patch["U_refined"] = U2.astype(np.float32)
+            by.setdefault(self.block[r], []).append(r)
+        self.lib, self.lib_closed, rec = {}, {}, {}
+        for b, rels in sorted(by.items()):
+            st = lm.states(sum([[self.E[c]["Z"][i] for i in self.E[c]["tr"]] for c in self.rels if c not in rels], []),
+                           [b])[b]["in"] if len(rels) < len(self.rels) else np.zeros((0, lm.d))
+            Xt = np.concatenate([self.E[r]["Sz"][b]["in"][self.E[r]["fit"]] if b in self.E[r]["Sz"]
+                                 else lm.states([self.E[r]["Z"][i] for i in self.E[r]["fit"]], [b])[b]["in"] for r in rels])
+            Yt = np.concatenate([self.E[r]["delta"][b][self.E[r]["fit"]] for r in rels])
+            bg = [lm.states_all(self.protect_texts, b), st]
+            for r in self.rels:
+                e = self.E[r]
+                bg.append(e["Sp"][b]["in"][e["tr"]])
+                bg.append(e["Sf"][b]["in"].reshape(len(e["xs"]), a.demo_sets, -1)[e["tr"]].reshape(-1, lm.d))
+            Xb = np.concatenate(bg)
+            say(f"block {b}: compiling {rels} ({len(Xt)} cued episodes, {len(Xb)} background states)")
+            out = compile_block(lm, b, Xt, Yt, Xb, a.rank * len(rels), a.protect, a.refine,
+                                val_fn=lambda dW, rels=rels, b=b: self.val_score(rels, {b: dW}))
+            self.lib[b] = out["U"] @ out["V"].T
+            self.lib_closed[b] = out["U_closed"] @ out["V"].T
+            self.patches = getattr(self, "patches", {})
+            self.patches[b] = dict(rels=rels, **{k: out[k] for k in ("U", "V", "Q", "U_closed")})
+            wup = float(np.linalg.norm(lm.mlp(b).up_proj.weight.detach().float().cpu().numpy()))
+            rec[str(b)] = dict(relations=rels, rank=out["rank"], ridge=out["ridge"], fit_cos=out["fit_cos"],
+                               background_leak=out["background_leak"], refine_step_kept=out["step"],
+                               validation_by_step=out["val"], loss_by_step=out["trace"],
+                               relative_size=float(np.linalg.norm(self.lib[b]) / wup),
+                               closed_relative_size=float(np.linalg.norm(self.lib_closed[b]) / wup))
         self.res["compile"] = rec
-        return closed, refined
 
-    def refine(self, l, U0, V, Xt, Yt, Xb, wb):
-        """The closed form used the MEAN gate. Each state has its own gate g(x), and the patch's real effect is
-        W_down (g(x) * U V^T x), linear in U. Fit U to that exact effect: the wanted change on cued states, zero on
-        the background. V (the detectors) stays as compiled. A small least-squares fit of the patch, not of Qwen."""
-        import torch
-        lm = self.lm
-        X = np.concatenate([Xt, Xb])
-        T = np.concatenate([Yt, np.zeros((len(Xb), lm.d))])
-        wt = np.concatenate([np.ones(len(Xt)), np.full(len(Xb), wb)])
+    def lora(self):
+        """Conventional low-rank fine-tuning on the same W_up, the same rank, the same data, by gradient descent
+        through the model, with a KL penalty on the same background, stopped on the same validation families."""
+        lm, a = self.lm, self.a
+        if a.lora_steps <= 0:
+            return
         dev = lm.dev
-        G = torch.as_tensor(lm.gate(l, X), device=dev)
-        S = torch.as_tensor(X @ V, device=dev, dtype=torch.float32)
-        Tt = torch.as_tensor(T, device=dev, dtype=torch.float32)
-        Wt = torch.as_tensor(wt, device=dev, dtype=torch.float32)
-        Wd = torch.as_tensor(lm.down(l), device=dev)
-        U = torch.nn.Parameter(torch.as_tensor(U0, device=dev, dtype=torch.float32).clone())
-        norm = float((Wt * (Tt ** 2).sum(1)).sum())
-        opt = torch.optim.Adam([U], lr=float(U.detach().abs().mean()) * 0.05 + 1e-8)
-        trace = []
-        for step in range(self.a.refine + 1):
-            pred = (G * (S @ U.T)) @ Wd.T
-            loss = (Wt * ((pred - Tt) ** 2).sum(1)).sum() / norm
-            if step % max(self.a.refine // 10, 1) == 0 or step == self.a.refine:
-                trace.append(float(loss))
-            if step == self.a.refine:
-                break
-            opt.zero_grad()
-            loss.backward()
-            opt.step()
-        return U.detach().cpu().numpy(), trace
+        torch.manual_seed(a.seed)
+        params, hooks = {}, []
+        for b in self.lib:
+            R = self.patches[b]["V"].shape[1]
+            m = lm.mlp(b).up_proj.weight.shape[0]
+            A = torch.nn.Parameter(torch.zeros(m, R, device=dev))
+            Bv = torch.nn.Parameter(torch.randn(lm.d, R, device=dev) / np.sqrt(lm.d))
+            params[b] = (A, Bv)
+            hooks.append(lm.mlp(b).up_proj.register_forward_hook(
+                lambda mod, i, o, A=A, Bv=Bv: o + ((i[0].float() @ Bv) @ A.T).to(o.dtype)))
+        frames = [(self.E[r]["Z"][i], self.E[r]["tgt"][i]) for r in self.rels for i in self.E[r]["fit"]]
+        base = [x.to(dev) for x in lm.all_logp(self.protect_texts)]
+        prot = [torch.tensor([lm.enc(t)], device=dev) for t in self.protect_texts]
+        opt = torch.optim.Adam([p for ab in params.values() for p in ab], lr=a.lora_lr)
+        lm.model.requires_grad_(False)
+        rng = np.random.default_rng(a.seed + 7)
+        every = max(a.lora_steps // 10, 1)
+        best, vals, losses = None, [], []
 
-    def check(self, closed, refined):
-        lm, a, l = self.lm, self.a, self.L
-        dW = refined if refined is not None else closed
-        rng = np.random.default_rng(a.seed + 99)
-        R = self.patch["U"].shape[1]
-        Ur, Vr = rng.standard_normal(self.patch["U"].shape), rng.standard_normal(self.patch["V"].shape)
-        dR = Ur @ Vr.T
-        dR *= np.linalg.norm(dW) / np.linalg.norm(dR)
-        base_neutral = lm.all_logp(Dt.NEUTRAL)
-        out = {}
+        def current():
+            return {b: (A.detach() @ Bv.detach().T).cpu().numpy() for b, (A, Bv) in params.items()}
+        try:
+            for step in range(a.lora_steps + 1):
+                if step % every == 0 or step == a.lora_steps:
+                    for h in hooks:
+                        h.remove()
+                    lib = current()
+                    v = float(np.mean([self.val_score([r], {self.block[r]: lib[self.block[r]]}) for r in self.rels]))
+                    vals.append((step, v))
+                    if best is None or v > best[0] + 1e-9:
+                        best = (v, step, lib)
+                    hooks = [lm.mlp(b).up_proj.register_forward_hook(
+                        lambda mod, i, o, A=A, Bv=Bv: o + ((i[0].float() @ Bv) @ A.T).to(o.dtype))
+                        for b, (A, Bv) in params.items()]
+                if step == a.lora_steps:
+                    break
+                with torch.enable_grad():
+                    pick = rng.choice(len(frames), size=min(24, len(frames)), replace=False)
+                    by = {}
+                    for k in pick:
+                        by.setdefault(len(lm.enc(frames[k][0])), []).append(k)
+                    loss = 0.0
+                    for ks in by.values():
+                        x = torch.tensor([lm.enc(frames[k][0]) for k in ks], device=dev)
+                        h = lm.model.model(input_ids=x, use_cache=False).last_hidden_state[:, -1]
+                        lp = torch.log_softmax(lm.model.lm_head(h).float(), -1)
+                        loss = loss - lp[torch.arange(len(ks)), torch.tensor([frames[k][1] for k in ks], device=dev)].sum() / len(pick)
+                    for k in rng.choice(len(prot), size=min(4, len(prot)), replace=False):
+                        h = lm.model.model(input_ids=prot[k], use_cache=False).last_hidden_state[0]
+                        lp = torch.log_softmax(lm.model.lm_head(h).float(), -1)
+                        loss = loss + a.lora_kl * (base[k].exp() * (base[k] - lp)).sum(-1).mean() / 4
+                    if step % every == 0:
+                        losses.append((step, float(loss)))
+                    opt.zero_grad()
+                    loss.backward()
+                    opt.step()
+        finally:
+            for h in hooks:
+                h.remove()
+        self.lib_lora = best[2]
+        say(f"LoRA: validation {vals[0][1]:.2f} -> best {best[0]:.2f} at step {best[1]} of {a.lora_steps}")
+        self.res["lora"] = dict(steps=a.lora_steps, step_kept=best[1], validation_by_step=vals, loss_by_step=losses,
+                                relative_size={str(b): float(np.linalg.norm(w) / np.linalg.norm(
+                                    lm.mlp(b).up_proj.weight.detach().float().cpu().numpy())) for b, w in best[2].items()})
 
-        def measure(tag, ctx):
-            res = {}
-            with ctx:
-                neutral = lm.all_logp(Dt.NEUTRAL)
-                for r in self.rels:
-                    e = self.E[r]
-                    te = e["te"]
-                    z = lm.answer([e["Z"][i] for i in te], [e["tgt"][i] for i in te])
-                    f = lm.answer([e["F"][i * a.demo_sets + j] for i in te for j in range(a.demo_sets)],
-                                  [e["tgt"][i] for i in te for _ in range(a.demo_sets)])
-                    p = lm.answer([e["P"][i] for i in te], [e["tgt"][i] for i in te])
-                    wrong = []
-                    for c in self.rels:
-                        if c != r:
-                            w_ = lm.answer([Dt.zero(e["xs"][i], Dt.CUES[c]) for i in te], [e["tgt"][i] for i in te])
-                            wrong.append(w_["hit"].mean())
-                    res[r] = dict(cued_hit=float(z["hit"].mean()), cued_logp=float(z["logp"].mean()),
-                                  few_shot_hit=float(f["hit"].mean()), plain_hit=float(p["hit"].mean()),
-                                  wrong_cue_gives_this_answer=float(np.mean(wrong)) if wrong else None,
-                                  examples=[dict(word=e["xs"][i], want=e["ys"][i], said=z["tops"][k])
-                                            for k, i in enumerate(te[:5])])
-            kl = [float((b.exp() * (b - p_)).sum(-1).mean()) for b, p_ in zip(base_neutral, neutral)]
-            res["neutral_kl_per_token"] = dict(mean=float(np.mean(kl)), max=float(np.max(kl)))
-            out[tag] = res
-            say(f"{tag:14s} cued hit " + "  ".join(f"{r}:{res[r]['cued_hit']:.2f}" for r in self.rels)
-                + f"   few-shot " + " ".join(f"{res[r]['few_shot_hit']:.2f}" for r in self.rels)
-                + f"   neutral KL {res['neutral_kl_per_token']['mean']:.2e}")
+    # ------------------------------------------------------------------ what it does, and what else it touched
+    def evaluate(self, tag, lib):
+        lm, a = self.lm, self.a
+        res = {}
+        with lm.library(lib):
+            for r in self.rels:
+                e = self.E[r]
+                te = e["te"]
+                z = lm.answer([e["Z"][i] for i in te], [e["tgt"][i] for i in te])
+                f = lm.answer([e["F"][i * a.demo_sets + j] for i in te for j in range(a.demo_sets)],
+                              [e["tgt"][i] for i in te for _ in range(a.demo_sets)])
+                p = lm.answer([e["P"][i] for i in te], [e["tgt"][i] for i in te])
+                wrong = {}
+                for c in self.rels:
+                    if c != r:
+                        wrong[c] = float(lm.answer([Dt.zero(e["xs"][i], Dt.CUES[c]) for i in te],
+                                                   [e["tgt"][i] for i in te])["hit"].mean())
+                res[r] = dict(cued_hit=float(z["hit"].mean()), few_shot_hit=float(f["hit"].mean()),
+                              plain_hit=float(p["hit"].mean()), wrong_cue=wrong,
+                              examples=[dict(word=e["xs"][i], want=e["ys"][i], said=z["tops"][k])
+                                        for k, i in enumerate(te[:6])])
+            held = lm.all_logp(self.eval_texts)
+            prot = lm.all_logp(self.protect_texts)
+            facts = lm.answer([q for q, _ in Dt.FACTS], [lm.first(ans) for _, ans in Dt.FACTS])
+        kl = [float((b.exp() * (b - q)).sum(-1).mean()) for b, q in zip(self.base_held, held)]
+        agree = [float((b.argmax(-1) == q.argmax(-1)).float().mean()) for b, q in zip(self.base_held, held)]
+        klp = [float((b.exp() * (b - q)).sum(-1).mean()) for b, q in zip(self.base_prot, prot)]
+        res["unseen_text"] = dict(kl_mean=float(np.mean(kl)), kl_max=float(np.max(kl)), top1_agree=float(np.mean(agree)))
+        res["background_text"] = dict(kl_mean=float(np.mean(klp)))
+        res["facts_hit"] = float(facts["hit"].mean())
+        res["facts_changed"] = [dict(q=q, want=ans, said=facts["tops"][k][0]) for k, (q, ans) in enumerate(Dt.FACTS)
+                                if facts["hit"][k] != self.base_facts["hit"][k]]
+        self.res.setdefault("check", {})[tag] = res
+        say(f"{tag:14s} cued " + " ".join(f"{r[:4]}:{res[r]['cued_hit']:.2f}" for r in self.rels)
+            + f" | unseen-text KL {res['unseen_text']['kl_mean']:.1e} top-1 agree {res['unseen_text']['top1_agree']:.3f}"
+            + f" | facts {res['facts_hit']:.2f}")
+        return res
 
-        import contextlib
-        measure("before", contextlib.nullcontext())
-        measure("compiled", lm.patched(l, dW))
-        if refined is not None:
-            measure("closed form", lm.patched(l, closed))
-        measure("random patch", lm.patched(l, dR))
-        # the compiled operation applied from outside, exactly as fitted (what the patch tries to be)
-        ext = {}
-        for r in self.rels:
-            e = self.E[r]
-            X = e["Sz"][l]["in"][e["te"]]
-            d = X @ self.patch["V"] @ self.patch["Q"].T
-            ext[r] = float(self.score(r, l, e["te"], d)["hit"].mean())
-        out["compiled, applied from outside"] = ext
-        # fidelity: does the patch change the block's output the way it was meant to
+    def check(self):
+        lm = self.lm
+        self.base_held, self.base_prot = lm.all_logp(self.eval_texts), lm.all_logp(self.protect_texts)
+        self.base_facts = lm.answer([q for q, _ in Dt.FACTS], [lm.first(ans) for _, ans in Dt.FACTS])
+        rng = np.random.default_rng(self.a.seed + 99)
+        rand = {}
+        for b, dW in self.lib.items():
+            R = self.patches[b]["V"].shape[1]
+            w = rng.standard_normal((dW.shape[0], R)) @ rng.standard_normal((R, dW.shape[1]))
+            rand[b] = w * (np.linalg.norm(dW) / np.linalg.norm(w))
+        self.evaluate("before", {})
+        self.evaluate("compiled", self.lib)
+        self.evaluate("closed form", self.lib_closed)
+        self.evaluate("random patch", rand)
+        if hasattr(self, "lib_lora"):
+            self.evaluate("LoRA", self.lib_lora)
         fid = {}
-        for r in self.rels:
-            e = self.E[r]
-            te = e["te"]
-            want = e["Sz"][l]["in"][te] @ self.patch["V"] @ self.patch["Q"].T
-            with lm.patched(l, dW):
-                after = lm.states([e["Z"][i] for i in te], [l])[l]["out"]
-            got = after - e["Sz"][l]["out"][te]
-            fid[r] = float(np.mean(np.sum(got * want, 1) / (np.linalg.norm(got, axis=1) * np.linalg.norm(want, axis=1) + 1e-9)))
-        out["patch_fidelity_cos"] = fid
-        after = lm.all_logp(Dt.NEUTRAL)
-        out["restored_exactly"] = bool(all(float((a_ - b_).abs().max()) == 0.0 for a_, b_ in zip(after, base_neutral)))
-        say(f"from outside: {ext}   patch fidelity: {fid}   restored exactly: {out['restored_exactly']}")
-        self.res["check"] = out
+        with lm.library(self.lib):
+            for r in self.rels:
+                e, b = self.E[r], self.block[r]
+                P = self.patches[b]
+                want = e["Sz"][b]["in"][e["te"]] @ P["V"] @ P["Q"].T
+                after = lm.states([e["Z"][i] for i in e["te"]], [b])[b]["out"]
+                got = after - e["Sz"][b]["out"][e["te"]]
+                fid[r] = float(np.mean(np.sum(got * want, 1) / (np.linalg.norm(got, axis=1) * np.linalg.norm(want, axis=1) + 1e-9)))
+        self.res["check"]["patch_fidelity_cos"] = fid
+        after = lm.all_logp(self.eval_texts)
+        self.res["check"]["restored_exactly"] = bool(all(torch.equal(x, y) for x, y in zip(after, self.base_held)))
+        say(f"patch fidelity {fid}; restored exactly: {self.res['check']['restored_exactly']}")
 
     def save(self):
-        np.savez_compressed(os.path.join(self.folder, "library.npz"), cues=np.array([Dt.CUES[r] for r in self.rels]),
-                            relations=np.array(self.rels), model=np.array(self.a.model), **self.patch)
+        out = dict(cues=np.array([Dt.CUES[r] for r in self.rels]), relations=np.array(self.rels),
+                   rel_block=np.array([self.block[r] for r in self.rels]), model=np.array(self.a.model),
+                   blocks=np.array(sorted(self.patches)))
+        for b, P in self.patches.items():
+            for k in ("U", "V", "Q", "U_closed"):
+                out[f"{k}_{b}"] = P[k]
+        if hasattr(self, "lib_lora"):
+            for b, w in self.lib_lora.items():
+                out[f"lora_{b}"] = w.astype(np.float16)
+        np.savez_compressed(os.path.join(self.folder, "library.npz"), **out)
 
 
+def load_library(path, which="compiled"):
+    """-> ({block: dW}, info). which: compiled | closed | lora"""
+    z = np.load(path)
+    lib = {}
+    for b in z["blocks"]:
+        b = int(b)
+        if which == "lora":
+            lib[b] = z[f"lora_{b}"].astype(np.float32)
+        else:
+            lib[b] = (z[f"U_closed_{b}"] if which == "closed" else z[f"U_{b}"]) @ z[f"V_{b}"].T
+    info = dict(cues=list(z["cues"]), relations=list(z["relations"]), rel_block=[int(x) for x in z["rel_block"]],
+                model=str(z["model"]))
+    return lib, info
+
+
+# ---------------------------------------------------------------------- report
 def verdicts(res, rels):
-    L_ = res["outside"]["block"]
-    lines = [f"Block {L_} (chosen on training families only). Test families were never used for fitting.", ""]
-    lines.append("relation   journey  | outside: none random mean nearest learned oracle | compiled  wrong-cue  few-shot before->after")
     c, b = res["check"]["compiled"], res["check"]["before"]
+    lines = ["Each operation's block was chosen on validation families. Test families were never used for anything else.",
+             "", "op        block journey | outside: none rand mean near learn oracle | compiled closed LoRA random | few-shot before->after"]
     for r in rels:
-        t = res["outside"]["test"][r][str(L_)]
-        lines.append(f"{r:9s}  {res['relations'][r]['few_shot_hit_test']:.2f}     |          "
-                     + " ".join(f"{t[a]['hit']:.2f}" for a in ARMS)
-                     + f"  |   {c[r]['cued_hit']:.2f}      {c[r]['wrong_cue_gives_this_answer']:.2f}      "
-                       f"{b[r]['few_shot_hit']:.2f}->{c[r]['few_shot_hit']:.2f}")
-    if "closed form" in res["check"]:
-        cf = res["check"]["closed form"]
-        lines += ["", "closed form only (mean gate, no fitting at all): cued hit " + " ".join(f"{r}:{cf[r]['cued_hit']:.2f}" for r in rels)
-                  + f", neutral KL {cf['neutral_kl_per_token']['mean']:.2e}"]
-    rp = res["check"]["random patch"]
-    lines += ["", f"ordinary sentences, KL per token: compiled {c['neutral_kl_per_token']['mean']:.2e} "
-                  f"(max {c['neutral_kl_per_token']['max']:.2e}), random patch of the same size "
-                  f"{rp['neutral_kl_per_token']['mean']:.2e}",
-              "random patch, cued hit: " + " ".join(f"{r}:{rp[r]['cued_hit']:.2f}" for r in rels),
-              f"removing the patch restores the model exactly: {res['check']['restored_exactly']}"]
+        L_ = str(res["outside"]["block"][r])
+        t = res["outside"]["test"][r][L_]
+        row = [res["check"][k][r]["cued_hit"] if k in res["check"] else float("nan")
+               for k in ("compiled", "closed form", "LoRA", "random patch")]
+        lines.append(f"{r:9s} {L_:>4s}  {res['relations'][r]['few_shot_hit_test']:.2f}   |  "
+                     + " ".join(f"{t[x]['hit']:.2f}" for x in ARMS)
+                     + "  |  " + "  ".join(f"{v:.2f}" for v in row)
+                     + f"  |  {b[r]['few_shot_hit']:.2f}->{c[r]['few_shot_hit']:.2f}")
+    lines += ["", "What else changed (text never shown to the compiler; facts in ordinary phrasing):"]
+    for k in ("compiled", "closed form", "LoRA", "random patch"):
+        if k in res["check"]:
+            u = res["check"][k]
+            lines.append(f"  {k:12s} KL/token {u['unseen_text']['kl_mean']:.1e} (max {u['unseen_text']['kl_max']:.1e}), "
+                         f"top token unchanged {u['unseen_text']['top1_agree']:.3f}, facts {u['facts_hit']:.2f} "
+                         f"(before {b['facts_hit']:.2f})")
+    wc = max(v for r in rels for v in c[r]["wrong_cue"].values()) if len(rels) > 1 else 0.0
+    lines += [f"  worst wrong-cue rate with every patch on: {wc:.2f}",
+              f"  removing the patches restores the model exactly: {res['check']['restored_exactly']}"]
     return lines
 
 
@@ -412,18 +524,18 @@ def plots(res, rels, folder):
         import matplotlib.pyplot as plt
     except Exception:
         return
-    L_ = str(res["outside"]["block"])
-    names = list(ARMS) + [n for n in ("closed form", "compiled", "random patch") if n in res["check"]]
-    fig, ax = plt.subplots(figsize=(12, 4))
+    names = ["mean", "nearest", "learned", "oracle", "closed form", "compiled", "LoRA", "random patch"]
+    names = [n for n in names if n in ARMS or n in res["check"]]
+    fig, ax = plt.subplots(figsize=(13, 4))
     w = 0.85 / len(names)
     for k, nm in enumerate(names):
-        v = [res["outside"]["test"][r][L_][nm]["hit"] if nm in ARMS else res["check"][nm][r]["cued_hit"] for r in rels]
+        v = [res["outside"]["test"][r][str(res["outside"]["block"][r])][nm]["hit"] if nm in ARMS
+             else res["check"][nm][r]["cued_hit"] for r in rels]
         ax.bar(np.arange(len(rels)) + k * w, v, w, label=nm)
     ax.set_xticks(np.arange(len(rels)) + 0.425 - w / 2)
-    ax.set_xticklabels([f"{r}\n'{Dt.CUES[r]}'" for r in rels])
+    ax.set_xticklabels([f"{r}\n'{Dt.CUES[r]}' (block {res['outside']['block'][r]})" for r in rels], fontsize=8)
     ax.set_ylabel("held-out families: right answer")
-    ax.set_title(f"one made-up word per operation, block {L_}")
-    ax.legend(fontsize=8, ncol=4)
+    ax.legend(fontsize=7, ncol=4)
     fig.tight_layout()
     fig.savefig(os.path.join(folder, "compiler.png"), dpi=130)
 
@@ -434,14 +546,16 @@ def main(argv=None):
     ap.add_argument("--revision", default=L.REVISION)
     ap.add_argument("--dtype", default="float32", choices=("float32", "bfloat16", "float16"))
     ap.add_argument("--relations", default=",".join(Dt.CUES))
-    ap.add_argument("--split", default="family", choices=("family", "random"))
     ap.add_argument("--test-share", type=float, default=0.3)
     ap.add_argument("--shots", type=int, default=5)
     ap.add_argument("--demo-sets", type=int, default=3)
     ap.add_argument("--rank", type=int, default=4, help="rank of the patch per operation")
     ap.add_argument("--protect", type=float, default=1.0, help="weight of the background rows vs the cued rows")
-    ap.add_argument("--refine", type=int, default=300,
-                    help="steps fitting the actuators U to the real per-state gates; 0: closed form only")
+    ap.add_argument("--refine", type=int, default=300, help="most refining steps (validation decides); 0: closed form")
+    ap.add_argument("--lora-steps", type=int, default=200, help="LoRA control; 0: skip it")
+    ap.add_argument("--lora-lr", type=float, default=2e-3)
+    ap.add_argument("--lora-kl", type=float, default=1.0)
+    ap.add_argument("--gen-tokens", type=int, default=40)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--tiny", action="store_true")
@@ -455,6 +569,8 @@ def main(argv=None):
     else:
         say(f"loading {a.model} ...")
         lm = L.load(a.model, a.revision, dtype=a.dtype)
+    if a.quick:
+        a.refine, a.lora_steps, a.gen_tokens = min(a.refine, 60), min(a.lora_steps, 20), min(a.gen_tokens, 12)
     folder = os.path.join(a.out, time.strftime("%Y%m%d-%H%M%S") + ("_tiny" if a.tiny else "_quick" if a.quick else ""))
     os.makedirs(folder, exist_ok=True)
     st = Study(lm, a, folder)
@@ -466,8 +582,10 @@ def main(argv=None):
             json.dump(st.res, f, indent=1, ensure_ascii=False, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     st.episodes(); dump()
     st.outside(); dump()
-    closed, refined = st.compile(); dump()
-    st.check(closed, refined); dump()
+    st.background_texts()
+    st.compile(); dump()
+    st.lora(); dump()
+    st.check(); dump()
     st.save()
     st.res["minutes"] = round((time.time() - began) / 60, 1)
     dump()
@@ -476,8 +594,7 @@ def main(argv=None):
         f.write("\n".join(lines) + "\n")
     plots(st.res, st.rels, folder)
     print("\n".join(lines))
-    print(f"\nEverything is in {folder} (results.json, report.txt, compiler.png, library.npz). "
-          f"Try it: python try.py {os.path.join(folder, 'library.npz')}")
+    print(f"\nEverything is in {folder}. Next: python algebra.py {os.path.join(folder, 'library.npz')}")
 
 
 if __name__ == "__main__":

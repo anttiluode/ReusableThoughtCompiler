@@ -88,6 +88,89 @@ NEUTRAL = [
 ]
 
 
+# ---------------------------------------------------------------------- what the patch must leave alone
+# PROTECT is shown to the compiler as background. HELDOUT, the model's own continuations of EVAL_PROMPTS and FACTS
+# are never shown to it: they are only for measuring what else changed.
+PROTECT = NEUTRAL + [
+    "Once upon a time there was a small village at the edge of a forest.",
+    "def add(a, b):\n    return a + b",
+    "Q: What is two plus three?\nA: Five.",
+    "Minä asun Vantaalla ja käyn usein Helsingissä.",
+    "The meeting was moved to Thursday because the manager was ill.",
+    "Photosynthesis turns light, water and carbon dioxide into sugar and oxygen.",
+    "List: apples, bread, milk, eggs, coffee.",
+    "She said that the movie was better than the book.",
+    "In 1969 the first people walked on the Moon.",
+    "The quick brown fox jumps over the lazy dog.",
+    "Word: river\nMeaning: a large natural stream of water",
+    "To reset the router, hold the button for ten seconds.",
+]
+HELDOUT = [
+    "The museum opens at nine and closes at five on weekdays.",
+    "for i in range(10):\n    print(i * i)",
+    "Q: Which planet is closest to the Sun?\nA: Mercury.",
+    "Talvella järvet jäätyvät ja ihmiset hiihtävät jäällä.",
+    "He forgot his umbrella, so he got wet on the way home.",
+    "The recipe needs two cups of flour, one egg and a pinch of salt.",
+    "Mountains are often covered in snow even in summer.",
+    "Word: lamp\nColor: yellow",
+    "The children laughed when the dog jumped into the pool.",
+    "Electric cars are quieter than cars with petrol engines.",
+    "The opposite of hot is cold, and the past tense of go is went.",
+    "Japan's capital is Tokyo, and a young cat is called a kitten.",
+    "Dear Anna, thank you for the lovely flowers.",
+    "x = [3, 1, 2]\nx.sort()",
+    "The library was quiet except for the sound of turning pages.",
+    "A zorp is not a word, but people sometimes invent words like blick.",
+]
+GEN_PROMPTS = [
+    "The history of the city begins", "My favourite thing about winter is", "In the laboratory, the scientist",
+    "The best way to learn a language is", "Yesterday I walked to the market and", "The engine started and",
+    "Here is a short poem about the sea:", "The rules of chess say that", "When the rain stopped,",
+    "A good breakfast includes", "The computer program crashed because", "Long ago, the king of the north",
+    "To make bread you need", "The football match ended with", "Birds migrate south in autumn because",
+    "The old man told the children a story about",
+]
+FACTS = [   # ordinary phrasings of the same knowledge, and other facts: must survive the patch
+    ("The opposite of hot is", "cold"), ("The opposite of big is", "small"), ("The opposite of happy is", "sad"),
+    ("The capital of Japan is", "Tokyo"), ("The capital of France is", "Paris"), ("The capital of Kenya is", "Nairobi"),
+    ("The capital of Canada is", "Ottawa"), ("The female form of king is", "queen"),
+    ("The past tense of go is", "went"), ("The past tense of buy is", "bought"),
+    ("A baby dog is called a", "puppy"), ("A baby cat is called a", "kitten"),
+    ("A carrot is a kind of", "vegetable"), ("A guitar is a musical", "instrument"),
+    ("Water freezes at zero degrees", "Celsius"), ("The largest planet in the solar system is", "Jupiter"),
+    ("The chemical symbol for gold is", "Au"), ("Two plus two equals", "four"),
+    ("The first president of the United States was George", "Washington"),
+    ("Shakespeare wrote Romeo and", "Juliet"), ("The color of the clear sky is", "blue"),
+    ("Monday, Tuesday,", "Wednesday"), ("One, two, three,", "four"), ("The sun rises in the", "east"),
+    ("Bees make", "honey"), ("The Eiffel Tower is in", "Paris"), ("Helsinki is the capital of", "Finland"),
+    ("A triangle has three", "sides"), ("Ice is frozen", "water"), ("The author of Harry Potter is J. K.", "Rowling"),
+]
+
+# ---------------------------------------------------------------------- compositions (ThoughtAlgebra)
+# Each: the operations in order, and (input, accepted answers). The answer is fixed by meaning, not by the model.
+COMPOSITES = {
+    "opposite twice": dict(ops=["opposite", "opposite"], items=[(a, [a]) for a, _, _ in R["opposite"]
+                                                                  if a not in ("new", "young")]),
+    "young of female": dict(ops=["female", "young"], items=[
+        ("bull", ["calf"]), ("rooster", ["chick"]), ("stallion", ["foal"]), ("ram", ["lamb"]), ("buck", ["fawn"]),
+        ("lion", ["cub"]), ("tiger", ["cub"]), ("drake", ["duckling"]), ("gander", ["gosling"]),
+        ("boar", ["piglet"])]),
+    "past of opposite": dict(ops=["opposite", "past"], items=[
+        ("buy", ["sold"]), ("give", ["took", "received"]), ("win", ["lost"]), ("come", ["went"]),
+        ("open", ["closed", "shut"]), ("push", ["pulled"]), ("remember", ["forgot"]),
+        ("start", ["stopped", "finished", "ended"]), ("rise", ["fell"]), ("love", ["hated"]),
+        ("arrive", ["left", "departed"]), ("catch", ["threw", "dropped", "released"]), ("ask", ["answered"]),
+        ("build", ["destroyed"]), ("accept", ["refused", "rejected"]), ("borrow", ["lent"]),
+        ("laugh", ["cried"]), ("enter", ["exited", "left"]), ("teach", ["learned", "learnt"]),
+        ("sink", ["floated"])]),
+    "opposite of past": dict(ops=["past", "opposite"], items=None),      # the same items, the other order
+    "kind of capital": dict(ops=["capital", "kind"], items=[(a, ["city", "capital"]) for a, _, _ in R["capital"]]),
+}
+COMPOSITES["opposite of past"]["items"] = COMPOSITES["past of opposite"]["items"]
+NEW_CUES = {"young of female": "skrell", "past of opposite": "mivo"}   # compositions distilled into one word
+
+
 def zero(x, cue):
     """The bare frame: the cue word with no examples. Before compiling it means nothing."""
     return f"Word: {x}\n{cue}:"
